@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var devices = DeviceService(islandController: islandController)
     private lazy var camera = CameraService(state: islandController.state)
     private lazy var calendar = CalendarService(state: islandController.state, environment: environment)
+    private lazy var email = EmailService(island: islandController, environment: environment)
     private lazy var shelf = ShelfService(environment: environment)
     private var statusItem: NSStatusItem?
     private let environment = ProcessInfo.processInfo.environment
@@ -21,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         bundlePath: Bundle.main.bundlePath,
         readSigning: { SigningInfo.read() })
     private lazy var settingsWindow = SettingsWindowController(
-        model: settings, onToggleLogin: { [weak self] in self?.toggleLoginFromWindow() })
+        model: settings, email: email, onToggleLogin: { [weak self] in self?.toggleLoginFromWindow() })
     private let loginItemMenuItem = NSMenuItem(title: "Launch at login", action: #selector(toggleLoginItem), keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -45,6 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         setUpStatusItem()
         islandController.camera = camera
         islandController.calendar = calendar
+        islandController.email = email
         islandController.shelfService = shelf
         shelf.onDragEvent = { [weak self] in self?.islandController.shelfDrag($0) }
         shelf.onDropped = { [weak self] in self?.islandController.state.selectedTab = .home }
@@ -56,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         islandController.onCommand = { [weak self] in self?.spotify.perform($0) }
         spotify.start()
         devices.start()
+        email.start()
         NotificationCenter.default.addObserver(
             self, selector: #selector(appBecameActive),
             name: NSApplication.didBecomeActiveNotification, object: nil)
@@ -70,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !terminationPending else { return .terminateLater }
         terminationPending = true
         calendar.shutdown()
+        email.shutdown()
         shelf.shutdown()
         devices.stop()
         camera.shutdown { sender.reply(toApplicationShouldTerminate: true) }

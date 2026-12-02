@@ -18,8 +18,8 @@ if not any(f'Shima[{sys.argv[1]}:' in line and 'camera fake ping' in line for li
     print('Refusing clicks: this checkout is not running with SHIMA_FAKE_CAMERA=1', file=sys.stderr)
     sys.exit(2)
 PYPROBE
-read -r music camera header mid hover away mirrorX mirrorY rest < <(scripts/island-input-geometry.sh)
-scripts/with-log.sh .build/camera-verification.log -- swift scripts/drive.swift "move $mid $away; sleep 1500; fake paused; move $mid $hover; sleep 700; click $music $header; sleep 200; move $mid $away; sleep 1500; camera begin-hover; move $mid $hover; sleep 700; camera end-hover; click $camera $header; sleep 300; click $music $header; sleep 300; click $camera $header; sleep 300; camera lock; sleep 200; camera unlock; sleep 200; camera session-resign; sleep 200; camera session-active; sleep 200; camera sleep; camera system-sleep; camera wake; sleep 200; camera system-wake; sleep 200; camera denied; sleep 300; camera permission-external-allowed; camera return-from-settings; sleep 200; click $mirrorX $mirrorY; sleep 200; move $mid $away; sleep 1500; camera begin-rehover; move $mid $hover; sleep 700; camera end-rehover; click $camera $header; sleep 300; click $music $header; sleep 200; camera permission-pending; click $camera $header; sleep 300; camera deny; sleep 300; camera allowed; sleep 200; move $mid $away; sleep 1500"
+read -r music camera header mid hover away mirrorX mirrorY previousX previousY playX playY nextX nextY artX artY calendarX moreX camCellX camCellY < <(scripts/island-input-geometry.sh)
+scripts/with-log.sh .build/camera-verification.log -- swift scripts/drive.swift "move $mid $away; sleep 1500; fake paused; move $mid $hover; sleep 700; click $music $header; sleep 200; move $mid $away; sleep 1500; camera begin-hover; move $mid $hover; sleep 700; camera end-hover; click $moreX $header; sleep 250; click $camCellX $camCellY; sleep 300; click $music $header; sleep 300; click $moreX $header; sleep 250; click $camCellX $camCellY; sleep 300; camera lock; sleep 200; camera unlock; sleep 200; camera session-resign; sleep 200; camera session-active; sleep 200; camera sleep; camera system-sleep; camera wake; sleep 200; camera system-wake; sleep 200; camera denied; sleep 300; camera permission-external-allowed; camera return-from-settings; sleep 200; click $mirrorX $mirrorY; sleep 200; move $mid $away; sleep 1500; camera begin-rehover; move $mid $hover; sleep 700; camera end-rehover; click $moreX $header; sleep 250; click $camCellX $camCellY; sleep 300; click $music $header; sleep 200; camera permission-pending; click $moreX $header; sleep 250; click $camCellX $camCellY; sleep 300; camera deny; sleep 300; camera allowed; sleep 200; move $mid $away; sleep 1500"
 python3 - "$pid" <<'PY'
 import re, sys
 from pathlib import Path
@@ -50,7 +50,7 @@ assert 'app became active' not in text, 'island stole focus'
 print('PASS camera: header clicks, hover, mirror, permission/denial, tab, collapse, lock/sleep and restart (fake)')
 PY
 if [[ "${1:-}" == --quit ]]; then
-  scripts/with-log.sh .build/camera-quit-verification.log -- swift scripts/drive.swift "move $mid $hover; sleep 700; click $camera $header; sleep 200; camera quit $pid; sleep 400"
+  scripts/with-log.sh .build/camera-quit-verification.log -- swift scripts/drive.swift "move $mid $hover; sleep 700; click $moreX $header; sleep 250; click $camCellX $camCellY; sleep 200; camera quit $pid; sleep 400"
   python3 - "$pid" <<'PYQUIT'
 import subprocess, sys
 from pathlib import Path

@@ -21,6 +21,7 @@ final class IslandPanelController {
     let media = IslandMedia()
     var camera: CameraService?
     var calendar: CalendarService?
+    var email: EmailService?
     var shelfService: ShelfService?
     var onCommand: (@MainActor (SpotifyCommand) -> Void)?
     var onSettings: (@MainActor () -> Void)?
@@ -57,6 +58,7 @@ final class IslandPanelController {
         trackingView.onPointer = { [weak self] inside in
             self?.hover.pointer(inside: inside)
         }
+        trackingView.onScroll = { [weak self] delta in self?.scrolled(delta) }
         trackingView.onDragEvent = { [weak self] in self?.shelfDrag($0) }
         trackingView.onDrop = { [weak self] entries in
             self?.shelfService?.drop(entries) ?? ShelfAddResult(added: 0, refused: 0)
@@ -66,6 +68,15 @@ final class IslandPanelController {
             let over = point.map(ShelfLayout.isOverVeilTile) ?? false
             if self.state.veilOverTile != over { self.state.veilOverTile = over }
         }
+    }
+
+    private var scrollStepper = ScrollStepper()
+
+    /// Scrolling over the open island steps to the next or previous section, with the slide.
+    private func scrolled(_ delta: CGFloat) {
+        guard state.mode == .expanded, !state.dragHovering else { return }
+        guard let step = scrollStepper.feed(delta: delta, at: ProcessInfo.processInfo.systemUptime) else { return }
+        _ = withAnimation(SectionMotion.slide) { state.step(step) }
     }
 
     /// Desired live flag from Spotify. Never changes the frame directly: the hover
@@ -107,7 +118,7 @@ final class IslandPanelController {
             state: state, media: media, notch: notch, hasNotch: hasNotch,
             debug: Self.debug, hitOpacity: Self.hitOpacity,
             onCommand: { [weak self] in self?.handle($0) },
-            onSettings: { [weak self] in self?.openSettings() }, camera: camera, calendar: calendar?.coordinator,
+            onSettings: { [weak self] in self?.openSettings() }, camera: camera, calendar: calendar?.coordinator, email: email,
             shelf: shelfService?.store, shelfService: shelfService,
             onShelfDragStarted: { [weak self] in self?.shelfDragOutStarted() })
         hover.reset()
@@ -163,8 +174,10 @@ final class IslandPanelController {
             withAnimation(Self.spring) { state.mode = .peek }
             if let item = state.peek { logPeekShown(item) }
         case .animateExpand:
+            let target = state.peek?.targetTab
             withAnimation(Self.spring) {
                 dismissPeek()
+                if let target { state.selectedTab = target }
                 state.mode = .expanded
             }
             let content = String(describing: state.content)
@@ -191,9 +204,16 @@ final class IslandPanelController {
 
     private func logPeekShown(_ item: PeekItem) {
         switch item {
+        case .email:
+            Log.peek.info("peek shown email")
         case .device(let device):
             Log.peek.info("peek shown \(device.kind.rawValue, privacy: .public)")
         }
+    }
+
+    func clearEmailPeek() {
+        guard case .email = state.peek else { return }
+        hover.reset()
     }
 
     private func dismissPeek() {

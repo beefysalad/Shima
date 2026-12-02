@@ -32,6 +32,7 @@ public struct LoginItemToggle: Equatable, Sendable {
     public private(set) var loginRegistrationFailed = false
     public private(set) var equalizerMode: EqualizerMode
     public private(set) var devicePopupsEnabled: Bool
+    public private(set) var pinnedTabs: [IslandTab]
     public private(set) var signingText = ""
     public let versionText: String
 
@@ -68,8 +69,11 @@ public struct LoginItemToggle: Equatable, Sendable {
         self.equalizerMode = mode
         let devicePopupsEnabled = store.devicePopups
         self.devicePopupsEnabled = devicePopupsEnabled
+        let pins = store.pinnedTabs
+        self.pinnedTabs = pins
         state.equalizerMode = mode
         state.devicePopupsEnabled = devicePopupsEnabled
+        state.pinnedTabs = pins
     }
 
     public func refresh() {
@@ -108,6 +112,15 @@ public struct LoginItemToggle: Equatable, Sendable {
         devicePopupsEnabled = enabled
         state.devicePopupsEnabled = enabled
         onDevicePopupsChange?(enabled)
+    }
+
+    /// Pin or unpin a section for the header strip (at most `IslandSections.maxPins`).
+    public func togglePinned(_ tab: IslandTab) {
+        let next = IslandSections.toggled(pinnedTabs, tab)
+        guard next != pinnedTabs else { return }
+        store.setPinnedTabs(next)
+        pinnedTabs = next
+        state.pinnedTabs = next
     }
 
     public func openAutomationSettings() { onOpenURL?(SettingsLinks.automation) }

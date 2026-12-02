@@ -15,13 +15,11 @@ else
     objects+=("$bin"/ShimaCore.build/*.o)
     [[ ${#objects[@]} -gt 0 ]] || { echo "Cannot find built ShimaCore objects" >&2; exit 1; }
 fi
-sources=(Sources/Shima/ArtworkCache.swift Sources/Shima/IslandMedia.swift Sources/Shima/Log.swift
-    Sources/Shima/CameraCaptureClient.swift Sources/Shima/CameraService.swift Sources/Shima/CameraContent.swift
-    Sources/Shima/EqualizerView.swift Sources/Shima/WingsView.swift Sources/Shima/IslandView.swift Sources/Shima/BrandAssets.swift
-    Sources/Shima/CalendarContent.swift Sources/Shima/PeekContent.swift Sources/Shima/HomeContent.swift
-    Sources/Shima/ShelfService.swift Sources/Shima/ShelfVeil.swift Sources/Shima/DispatchScheduler.swift
-    Sources/Shima/ShelfChipDragSource.swift Sources/Shima/ShelfPasteboard.swift Sources/Shima/OwnDrag.swift)
-[[ ! -f Sources/Shima/NowPlayingView.swift ]] || sources+=(Sources/Shima/NowPlayingView.swift)
+# Compile the app views with their service dependencies, excluding the executable entry point.
+sources=()
+for source in Sources/Shima/*.swift; do
+    [[ "$source" == "Sources/Shima/main.swift" ]] || sources+=("$source")
+done
 swiftc -swift-version 6 -parse-as-library -I "$bin" "${sources[@]}" \
     scripts/view-layout-check.swift "${objects[@]}" -o "$out/check"
 "$out/check" "$@"

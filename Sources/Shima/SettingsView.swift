@@ -5,18 +5,20 @@ import ShimaCore
 struct SettingsView: View {
     let model: SettingsModel
     let updater: AppUpdater
+    var email: EmailService?
     @State private var confirmUpdate = false
     @State private var page: SettingsPage
     let onToggleLogin: @MainActor () -> Void
     let onEqualizerMode: @MainActor (EqualizerMode) -> Void
     let onSpotifyRow: @MainActor (SpotifyStatusKind) -> Void
 
-    init(model: SettingsModel, updater: AppUpdater, initialPage: SettingsPage = .general,
+    init(model: SettingsModel, updater: AppUpdater, initialPage: SettingsPage = .general, email: EmailService? = nil,
          onToggleLogin: @escaping @MainActor () -> Void,
          onEqualizerMode: @escaping @MainActor (EqualizerMode) -> Void,
          onSpotifyRow: @escaping @MainActor (SpotifyStatusKind) -> Void) {
         self.model = model
         self.updater = updater
+        self.email = email
         self._page = State(initialValue: initialPage)
         self.onToggleLogin = onToggleLogin
         self.onEqualizerMode = onEqualizerMode
@@ -36,6 +38,7 @@ struct SettingsView: View {
                         switch page {
                         case .general: general
                         case .music: music
+                        case .email: if let email { EmailSettingsContent(service: email) }
                         case .updates: updates
                         case .about: about
                         }
@@ -142,6 +145,22 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .toggleStyle(.switch)
+                }
+            }
+            section("Island bar") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(IslandSections.settingsDetail).font(.system(size: 12)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach(IslandTab.allCases, id: \.self) { tab in
+                        let pinned = model.pinnedTabs.contains(tab)
+                        Divider()
+                        Toggle(isOn: Binding(get: { pinned }, set: { _ in model.togglePinned(tab) })) {
+                            Text(HeaderTabIcon.label(for: tab)).font(.system(size: 13, weight: .medium))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .toggleStyle(.switch)
+                        .disabled(!pinned && model.pinnedTabs.count >= IslandSections.maxPins)
+                    }
                 }
             }
             section("Displays without a notch") {

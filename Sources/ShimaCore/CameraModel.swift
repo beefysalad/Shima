@@ -1,5 +1,5 @@
 public enum IslandTab: String, CaseIterable, Hashable, Sendable {
-    case home, music, camera, calendar
+    case home, music, camera, calendar, email
 }
 
 public enum CameraEffect: Equatable, Sendable {

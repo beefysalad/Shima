@@ -13,7 +13,12 @@ import ShimaCore
         let mid = notch.midX
         let left = mid - IslandLayout.expanded.width / 2
         let music = NowPlayingLayout.tabRect(.music)
-        let camera = NowPlayingLayout.tabRect(.camera)
+        // Default pins: Camera has no icon in the strip, so it is opened through the dots button and its grid cell.
+        let more = NowPlayingLayout.moreButton
+        let cameraIndex = IslandTab.allCases.firstIndex(of: .camera) ?? 0
+        let cameraCell = NowPlayingLayout.moreCellRect(index: cameraIndex, count: IslandTab.allCases.count)
+        let camera = NowPlayingLayout.tabRect(.camera) // legacy slot, only valid when Camera is pinned
+        let calendarSlot = IslandSections.visible(pins: IslandSections.defaultPins, selected: .music).firstIndex(of: .calendar) ?? 0
         let mirror = NowPlayingLayout.cameraMirror
         let previous = NowPlayingLayout.controlRect(.previous)
         let play = NowPlayingLayout.controlRect(.playPause)
@@ -31,6 +36,7 @@ import ShimaCore
               left + play.midX, top + play.midY,
               left + next.midX, top + next.midY,
               left + NowPlayingLayout.artwork.midX, top + NowPlayingLayout.artwork.midY,
-              left + NowPlayingLayout.tabRect(.calendar).midX)
+              left + NowPlayingLayout.tabRect(slot: calendarSlot).midX,
+              left + more.midX, left + cameraCell.midX, top + cameraCell.midY)
     }
 }

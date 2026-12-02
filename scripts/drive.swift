@@ -82,6 +82,10 @@ for raw in CommandLine.arguments.dropFirst().joined(separator: ";").split(separa
         DistributedNotificationCenter.default().postNotificationName(
             .init("local.shima.fake-camera"), object: command, userInfo: nil, deliverImmediately: true)
         wait(5)
+    case "fake-email" where w.count > 1:
+        DistributedNotificationCenter.default().postNotificationName(
+            .init("local.shima.fake-email"), object: w[1], userInfo: nil, deliverImmediately: true)
+        wait(2)
     case "fake-calendar" where w.count > 1:
         DistributedNotificationCenter.default().postNotificationName(
             .init("local.shima.fake-calendar"), object: w[1], userInfo: nil, deliverImmediately: true)

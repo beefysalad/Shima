@@ -20,14 +20,16 @@ final class SettingsWindow: NSWindow {
 final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let updater = AppUpdater()
     private let model: SettingsModel
+    private let email: EmailService?
     private let onToggleLogin: @MainActor () -> Void
     private var window: SettingsWindow?
     private var pendingOpen: (entry: SettingsEntry, created: Bool)?
     /// The last other app that lost activation: the one to hand focus back to on close.
     private var lastOtherApp: NSRunningApplication?
 
-    init(model: SettingsModel, onToggleLogin: @escaping @MainActor () -> Void) {
+    init(model: SettingsModel, email: EmailService? = nil, onToggleLogin: @escaping @MainActor () -> Void) {
         self.model = model
+        self.email = email
         self.onToggleLogin = onToggleLogin
         super.init()
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -112,7 +114,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         w.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         w.delegate = self
         let host = NSHostingView(rootView: SettingsView(
-            model: model, updater: updater, onToggleLogin: onToggleLogin,
+            model: model, updater: updater, email: email, onToggleLogin: onToggleLogin,
             onEqualizerMode: { [weak model] in model?.setEqualizerMode($0) },
             onSpotifyRow: { kind in Log.settings.info("settings spotify row=\(kind.rawValue, privacy: .public)") }))
         host.sizingOptions = []

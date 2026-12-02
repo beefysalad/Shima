@@ -20,7 +20,7 @@ if not any(f'Shima[{sys.argv[1]}:' in line and '[local.shima:calendar] calendar 
 PY
 
 geometry="$(scripts/island-input-geometry.sh)"
-read -r music camera header mid hover away mirror_x mirror_y previous_x previous_y play_x play_y next_x next_y artwork_x artwork_y calendar_x <<< "$geometry"
+read -r music camera header mid hover away mirror_x mirror_y previous_x previous_y play_x play_y next_x next_y artwork_x artwork_y calendar_x more_x camera_cell_x camera_cell_y <<< "$geometry"
 controls="$(.build/island-input-geometry --calendar-controls)"
 read -r previous_month next_month month_y <<< "$controls"
 [[ -n "$calendar_x" && -n "$month_y" ]] || { echo 'Calendar geometry unavailable' >&2; exit 2; }

@@ -40,6 +40,15 @@ final class HoverTrackingView: NSView {
         onPointer(NSMouseInRect(p, hotRect, isFlipped))
     }
 
+    /// Vertical scroll over the island, in points, positive = scroll down (next section). Momentum is ignored: one swipe, one step.
+    var onScroll: (CGFloat) -> Void = { _ in }
+
+    override func scrollWheel(with event: NSEvent) {
+        guard event.momentumPhase.isEmpty else { return }
+        let points = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.scrollingDeltaY * 40
+        onScroll(-points)
+    }
+
     override func mouseEntered(with event: NSEvent) { onPointer(true) }
     override func mouseExited(with event: NSEvent) { onPointer(false) }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { false }

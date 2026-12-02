@@ -51,7 +51,7 @@
           <div><b>Free</b><span>no account, all local</span></div>
           <div><b>14+</b><span>macOS, Apple Silicon</span></div>
         </div>
-        <p class="first-time">Version 0.1.11. It isn&rsquo;t notarized yet, so the first launch takes one right-click. <a href="#first-launch">Here&rsquo;s how</a></p>
+        <p class="first-time">Version 0.1.12. It isn&rsquo;t notarized yet, so the first launch takes one right-click. <a href="#first-launch">Here&rsquo;s how</a></p>
       </div>
 
       <figure class="stage" aria-labelledby="stage-cap">
@@ -123,7 +123,7 @@
       </figure>
     </div>
   </section>
-  <div class="wrap news"><span class="tag">0.1.11</span><a href="#changelog">A shelf on the notch <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+  <div class="wrap news"><span class="tag">0.1.12</span><a href="#changelog">Email on the notch <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
 
   <section class="k-sec wrap" id="how" aria-labelledby="how-title">
     <header class="k-head">
@@ -174,7 +174,19 @@
     </header>
     <ol class="releases">
       <li class="release">
-        <div class="release-meta"><span class="version">0.1.11</span><span class="badge">Latest</span><time datetime="2026-11-24">Nov 24, 2026</time></div>
+        <div class="release-meta"><span class="version">0.1.12</span><span class="badge">Latest</span><time datetime="2026-12-02">Dec 2, 2026</time></div>
+        <div class="release-body">
+          <h3>Email on the notch, and scrolling between sections</h3>
+          <ul>
+          <li><b>Email tab:</b> connect Gmail in Settings, Email, and your newest unread mail shows in a tab of its own: sender, subject and time. Click a message to open it in Gmail. shima reads headers only, never the message itself, and it cannot send, archive or change anything.</li>
+          <li><b>New-mail banner:</b> a short banner under the notch when mail arrives. Several messages at once become one summary, hovering it opens the Email tab, and nothing interrupts you while the island is open. A switch in Settings hides the sender and subject for screen sharing.</li>
+          <li><b>Scroll between sections:</b> with the island open, scroll up or down with two fingers to slide to the next or previous section.</li>
+          <li><b>Pinned sections:</b> the top bar now holds the sections you pin (four by default: Home, Music, Calendar and Email). Everything else is one click away under the dots button next to the gear. Pick what to pin in Settings, General, Island bar. Camera is no longer pinned by default.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="release">
+        <div class="release-meta"><span class="version">0.1.11</span><time datetime="2026-11-24">Nov 24, 2026</time></div>
         <div class="release-body">
           <h3>A shelf, and a wider island</h3>
           <ul>
@@ -212,7 +224,7 @@
       <details><summary>What is shima?</summary><p>A small Mac app that turns the MacBook notch into a Dynamic Island, like the one on the iPhone. Today it shows what Spotify is playing, a camera mirror, your calendar and reminders, a shelf for files, text and links, and a banner when AirPods or a keyboard connects. It&rsquo;s a personal project: small, local and easy to hack on.</p></details>
       <details><summary>Is it free?</summary><p>Yes. No price, no account, no trial. The source is on <a href="https://github.com/beefysalad/Shima">GitHub</a>.</p></details>
       <details><summary>Why does macOS warn me when I open it?</summary><p>shima is ad-hoc signed and not notarized by Apple, so Gatekeeper blocks the first double-click. Right-click it and choose Open once, or use the one-line Terminal command in <a href="#first-launch">the first-launch steps</a>.</p></details>
-      <details><summary>Does it work with Apple Music or other players?</summary><p>Not yet. Version 0.1.11 talks to the Spotify desktop app only for music. Without Spotify running, the wings simply don&rsquo;t appear, and the camera and calendar are separate tabs.</p></details>
+      <details><summary>Does it work with Apple Music or other players?</summary><p>Not yet. Version 0.1.12 talks to the Spotify desktop app only for music. Without Spotify running, the wings simply don&rsquo;t appear, and the camera and calendar are separate tabs.</p></details>
       <details><summary>Will it slow my Mac down?</summary><p>It&rsquo;s built not to. While idle, it runs no timers and does no polling. While music plays it&rsquo;s event-driven, and the equalizer runs at a low frame rate; you can turn it off in Settings. The camera runs only while the Camera tab is open.</p></details>
       <details><summary>What about external monitors or a Mac without a notch?</summary><p>shima only uses the built-in display for now. On a built-in screen without a notch it becomes an invisible hover zone at the top centre. External monitors and clamshell mode are still on the list.</p></details>
       <details><summary>Where is it once it&rsquo;s running?</summary><p>There&rsquo;s no Dock icon. Launch Shima again from Spotlight or Finder to open Settings, or click the gear at the right edge of the open island. Quit from Settings, or from the small capsule icon in the menu bar if your menu bar has room for it.</p></details>
@@ -226,7 +238,7 @@
       <div class="get-copy">
         <img class="get-icon" src="site-assets/shima-icon.svg" alt="" width="64" height="64">
         <h2 id="install-title">Give your notch <em>something to do.</em></h2>
-        <p>shima 0.1.11 for macOS 14 or newer on Apple Silicon. The release has a DMG and a ZIP; either one works.</p>
+        <p>shima 0.1.12 for macOS 14 or newer on Apple Silicon. The release has a DMG and a ZIP; either one works.</p>
         <p class="note">It&rsquo;s ad-hoc signed, not notarized, so the first launch needs one extra click.</p>
       </div>
       <div class="get-os">

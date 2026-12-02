@@ -5,6 +5,7 @@ import CoreGraphics
 // `click-owned PID X Y` checks the topmost window at the point before posting a click.
 // Keys: esc tab space return cmd-w cmd-comma (down, 20 ms, up). An unknown key exits 2.
 // Coordinates are global top-left CG points (as printed by scripts/shima-windows.swift).
+// `fake-focus CMD` posts local.shima.fake-focus (start, pause, resume, skip, reset, last5, finish) for a SHIMA_FAKE_FOCUS=1 run.
 // `fake-calendar CMD` posts local.shima.fake-calendar (object CMD) for the fake Calendar service.
 // `fake CMD` posts the distributed notification local.shima.fake-spotify (object CMD), read only by shima in fake mode.
 // `fake-device connect|<name>|<kind>|<battery or ->` posts local.shima.fake-device, read only with SHIMA_FAKE_DEVICES=1.
@@ -86,6 +87,9 @@ for raw in CommandLine.arguments.dropFirst().joined(separator: ";").split(separa
         DistributedNotificationCenter.default().postNotificationName(
             .init("local.shima.fake-email"), object: w[1], userInfo: nil, deliverImmediately: true)
         wait(2)
+    case "fake-focus" where w.count > 1:
+        DistributedNotificationCenter.default().postNotificationName(
+            .init("local.shima.fake-focus"), object: w[1], userInfo: nil, deliverImmediately: true)
     case "fake-calendar" where w.count > 1:
         DistributedNotificationCenter.default().postNotificationName(
             .init("local.shima.fake-calendar"), object: w[1], userInfo: nil, deliverImmediately: true)

@@ -21,8 +21,8 @@ import Testing
     }
 
     @Test func hiddenAreTheSectionsWithoutAnIcon() {
-        #expect(IslandSections.hidden(pins: IslandSections.defaultPins, selected: .music) == [.camera])
-        #expect(IslandSections.hidden(pins: IslandSections.defaultPins, selected: .camera).isEmpty)
+        #expect(IslandSections.hidden(pins: IslandSections.defaultPins, selected: .music) == [.camera, .focus])
+        #expect(IslandSections.hidden(pins: IslandSections.defaultPins, selected: .camera) == [.focus])
     }
 
     @Test func togglingRespectsTheCapAndKeepsOnePin() {

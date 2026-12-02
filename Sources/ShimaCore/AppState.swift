@@ -62,7 +62,14 @@ import Observation
         }
     }
 
+    /// Spotify is live: artwork and equalizer wings (applied value; the panel controller changes it while the panel is small).
     public var live: Bool = false
+    /// The Focus countdown shows in the right wing while collapsed (applied value, like `live`).
+    public var countdownShown = false
+    /// Applied width of each wing; 0 when none shows.
+    public var wingWidth: CGFloat { IslandLayout.wingWidth(live: live, countdown: countdownShown) }
+    /// The timer is running or paused, or a phase just ended and waits for you; nil when the Focus section is in view or idle.
+    public var focusBadge: FocusPhase?
     public var nowPlaying: NowPlaying? = nil {
         didSet {
             guard oldValue?.trackID != nowPlaying?.trackID || oldValue?.artworkURL != nowPlaying?.artworkURL else { return }

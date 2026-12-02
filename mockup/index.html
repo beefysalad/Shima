@@ -231,9 +231,44 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cam-btn:hover { background: var(--i-fill2); }
 .cam-btn small { display: block; font-weight: 500; color: var(--i-ink3); font-size: 11px; margin-top: 2px; }
 .cam-note { font-size: 11px; color: var(--i-ink3); text-align: center; }
+/* --- Focus timer (pomodoro) --- */
+:root { --brk: #5BD18B; }
+.pomo { display: grid; grid-template-columns: 230px 1fr; gap: 26px; height: 100%; align-items: center; padding: 0 6px; --pc: var(--claude); }
+.pomo[data-phase="short"], .pomo[data-phase="long"] { --pc: var(--brk); }
+.ring { position: relative; width: 200px; height: 200px; justify-self: center; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.ring .trk { fill: none; stroke: var(--i-fill2); stroke-width: 9; }
+.ring .arc { fill: none; stroke: var(--pc); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset .9s linear, stroke .3s; }
+.ring .mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .mid b { font: 600 46px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.ring .mid span { margin-top: 8px; font-size: 12px; color: var(--i-ink2); }
+.ring.idle .arc { opacity: .35; }
+.pomo-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pomo-phase { font-size: 13px; font-weight: 600; color: var(--pc); display: flex; align-items: center; gap: 8px; }
+.pomo-phase small { font-size: 12px; font-weight: 500; color: var(--i-ink3); }
+.pomo-dots { display: flex; gap: 8px; align-items: center; }
+.pomo-dots i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--i-ink3); }
+.pomo-dots i.on { background: var(--claude); border-color: var(--claude); }
+.pomo-dots i.cur { border-color: var(--claude); box-shadow: 0 0 0 3px rgba(224,122,79,.22); }
+.pomo-dots em { font-style: normal; font-size: 11.5px; color: var(--i-ink3); margin-left: 6px; }
+.pomo-btns { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; }
+.pbtn { border: 0; background: var(--i-fill); color: var(--i-ink); border-radius: 12px; height: 46px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 7px; transition: background .15s; }
+.pbtn:hover { background: var(--i-fill2); }
+.pbtn.main { background: var(--pc); color: #17120f; }
+.pbtn.main:hover { filter: brightness(1.08); background: var(--pc); }
+.pbtn svg { flex: none; }
+.pomo-next { font-size: 11.5px; color: var(--i-ink3); }
+.pm { font: 600 11.5px var(--mono); font-variant-numeric: tabular-nums; color: var(--claude); white-space: nowrap; }
+.pm.short, .pm.long { color: var(--brk); }
+.pm.paused { opacity: .55; }
+.slot.r.has-pm { width: 80px; }
+.peek-badge.pomo { background: rgba(224,122,79,.16); color: var(--claude); }
+.peek-badge.pomo.brk { background: rgba(91,209,139,.16); color: var(--brk); }
 .tab .badge { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--claude); }
 .tab .badge.err { background: var(--danger); }
 .tab .badge.shelf { background: var(--done); }
+.tab .badge.pomo { background: var(--claude); }
+.tab .badge.pomo.brk { background: var(--brk); }
 .status-pill { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .status-pill .sdot { width: 7px; height: 7px; }
 .status-pill.toast { color: var(--i-ink); }
@@ -682,6 +717,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
                       <button class="tab" role="tab" data-tab="camera" id="tab-camera" aria-label="Camera" title="Camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
                       <button class="tab" role="tab" data-tab="calendar" id="tab-calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button>
                       <button class="tab" role="tab" data-tab="email" id="tab-email" aria-label="Email" title="Email"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/></svg></button>
+                      <button class="tab" role="tab" data-tab="focus" id="tab-focus" aria-label="Focus timer" title="Focus timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/></svg></button>
                       <button class="tab" role="tab" data-tab="claude" id="tab-claude" aria-label="Claude sessions (developer)" title="Claude sessions (developer)" hidden><svg viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 18h7"/></svg></button>
                       <button class="tab" role="tab" data-tab="rules" id="tab-rules" aria-label="Automations" title="Automations" hidden><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></button>
                     </div>
@@ -691,6 +727,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
                     <div class="panel" data-panel="home" id="pHome"></div>
                     <div class="panel" data-panel="music" id="pMusic"></div>
                     <div class="panel" data-panel="email" id="pEmail" hidden></div>
+                    <div class="panel" data-panel="focus" id="pFocus" hidden></div>
                     <div class="panel" data-panel="claude" id="pClaude" hidden></div>
                     <div class="panel" data-panel="camera" id="pCamera" hidden></div>
                     <div class="panel" data-panel="calendar" id="pCalendar" hidden></div>
@@ -722,6 +759,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
         <button class="sbtn" data-state="camera">Camera <small>new</small></button>
         <button class="sbtn" data-state="calendar">Calendar <small>new</small></button>
         <button class="sbtn" data-state="email">Email <small>new</small></button>
+        <button class="sbtn" data-state="focus">Focus timer <small>new</small></button>
         <button class="sbtn" data-state="claude" id="stClaude" hidden>Claude <small>dev</small></button>
         <button class="sbtn" data-state="rules">Automations <small>M4</small></button>
       </div>
@@ -793,6 +831,14 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
           <button class="btn" data-sim="email.disconnect">Disconnect</button>
         </div>
         <p class="note">Headers only, one account, checked about every 60 s while the Mac is awake. A peek shows only while the island is collapsed; if it is open or showing another banner, the Email tab gets a blue dot instead. Hovering an email peek opens the Email tab (other peeks open Music). Mail that was already unread when you connect, or after a re-sign-in, is never announced.</p>
+        <span class="glabel">Focus timer</span>
+        <div class="btns">
+          <button class="btn" data-sim="pomo.start">Start a focus session</button>
+          <button class="btn" data-sim="pomo.last5">Jump to the last 5 s <code>then it ends</code></button>
+          <button class="btn" data-sim="pomo.finish">End this phase now</button>
+          <button class="btn" data-sim="pomo.reset">Reset the cycle</button>
+        </div>
+        <p class="note">Collapsed while running: the remaining time shows in the right slot. A phase ends with a peek banner and a soft sound (dropped to a status line if the island is open). The next phase waits for Start. Real build: the countdown ticks only while the island is open; the end of a phase is one scheduled wake-up.</p>
       </div>
       <div class="group">
         <span class="glabel">Config and sound</span>
@@ -919,6 +965,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
       { id: 2, kind: 'file', name: 'config.toml', size: 2140 }
     ],
     selected: new Set(), nextId: 3, newIds: new Set(), veil: false, veilOver: false, shelfMsg: null,
+    pomo: { phase: 'focus', done: 0, left: 1500, running: false, durs: { focus: 1500, short: 300, long: 900 }, every: 4 },
     configOk: true, sound: true, peek: null, toast: null, log: [], sheet: false, desk: [
       { name: 'Screenshot 2026-11-20 at 09.12.png', x: 1300, y: 70 },
       { name: '2026-11-20-notch-design.md', x: 1300, y: 180 }
@@ -933,7 +980,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
            { id: 'r2', t: 'Renew passport', due: 'Today', over: false, done: false } ] };
   S.devPop = true;
   S.pins = ['home', 'music', 'calendar', 'email']; S.more = false;
-  const PIN_MAX = 4, SECT_LABEL = { home: 'Home', music: 'Music', camera: 'Camera', calendar: 'Calendar', email: 'Email' };
+  const PIN_MAX = 4, SECT_LABEL = { home: 'Home', music: 'Music', camera: 'Camera', calendar: 'Calendar', email: 'Email', focus: 'Focus' };
   const sections = () => Object.keys(SECT_LABEL).concat(S.dev ? ['claude'] : []);
   let tabLast = null, tabWasExp = false;
   S.devices = [ { name: 'AirPods 4', kind: 'earbuds', battery: 82 }, { name: 'Keychron K3', kind: 'keyboard', battery: null } ];
@@ -973,7 +1020,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   function islandSize() {
     if (S.mode === 'expanded') return [792, 330, 36, 14];
     if (S.mode === 'peek') return [460, 84, 24, 12];
-    const busy = S.spotify.on || (S.dev && S.sessions.length);
+    const busy = S.spotify.on || (S.dev && S.sessions.length) || pomoActive();
     return [busy ? 312 : 196, 34, 12, 9];
   }
 
@@ -998,7 +1045,10 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     const wave = $('#colWave');
     wave.style.setProperty('--tint', tint(t));
     wave.classList.toggle('on', S.spotify.on && S.spotify.playing);
-    $('#colRight').innerHTML = !S.dev ? '' : S.sessions.map(s => `<span class="sdot ${s.state}" title="${esc(s.cwd)}: ${s.state}"></span>`).join('');
+    const pa = pomoActive();
+    $('#colRight').classList.toggle('has-pm', pa);
+    $('#colRight').innerHTML = (pa ? `<span class="pm ${S.pomo.phase} ${S.pomo.running ? '' : 'paused'}" id="colPm" title="${PH[S.pomo.phase]}${S.pomo.running ? '' : ' (paused)'}">${fmtT(S.pomo.left)}</span>` : '') +
+      (!S.dev ? '' : S.sessions.map(s => `<span class="sdot ${s.state}" title="${esc(s.cwd)}: ${s.state}"></span>`).join(''));
   }
 
   function renderPeek() {
@@ -1016,6 +1066,9 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
       const t = hide ? (n > 1 ? `${n} new emails` : 'New email') : n === 1 ? its[0][0] : `${n} new emails`;
       const sub = hide ? 'In your inbox' : n === 1 ? its[0][1] : uniq.slice(0, 2).join(', ') + (uniq.length > 2 ? ` and ${uniq.length - 2} more` : '');
       row.innerHTML = `<div class="peek-badge mail" aria-hidden="true">${EM_ICO}</div><div class="peek-text"><b>${esc(t)}</b><span>${esc(sub)}</span></div>`;
+    } else if (p.kind === 'pomo') {
+      row.innerHTML = `<div class="peek-badge pomo ${p.brk ? 'brk' : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/></svg></div>
+        <div class="peek-text"><b>${esc(p.title)}</b><span>${esc(p.sub)}</span></div>`;
     } else if (p.kind === 'claude') {
       row.innerHTML = `<div class="peek-badge">${ICON.hand}</div><div class="peek-text"><b>${esc(p.title)}</b><span>${p.sub}</span></div>`;
     } else {
@@ -1035,6 +1088,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
       b.hidden = !(S.pins.includes(b.dataset.tab) || b.dataset.tab === S.tab || (b.dataset.tab === 'claude' && S.dev));
       b.querySelector('.badge')?.remove();
       if (b.dataset.tab === 'claude' && S.sessions.some(s => s.state === 'needs')) b.insertAdjacentHTML('beforeend', '<i class="badge"></i>');
+      if (b.dataset.tab === 'focus' && pomoActive() && S.tab !== 'focus') b.insertAdjacentHTML('beforeend', `<i class="badge pomo ${S.pomo.phase === 'focus' ? '' : 'brk'}"></i>`);
       if (b.dataset.tab === 'home' && S.shelf.length) b.insertAdjacentHTML('beforeend', '<i class="badge shelf" title="Shelf has items"></i>');
       if (b.dataset.tab === 'email') {
         const E = S.email, viewing = S.mode === 'expanded' && S.tab === 'email', lab = 'Email' + (E.st === 'ready' && E.total ? `, ${E.total} unread` : E.st === 'reauth' ? ', sign in again' : '') + (E.fresh && !viewing ? ', new mail' : '');
@@ -1301,6 +1355,74 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   }
   function syncShelfBtn() { const b = $('#shelfHoverBtn'); if (b) b.textContent = S.veil ? 'End drag-hover' : 'Simulate drag-hover'; }
 
+  /* ---------- Focus timer (pomodoro) ---------- */
+  const PH = { focus: 'Focus', short: 'Short break', long: 'Long break' };
+  const fmtT = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+  const pomoTotal = () => S.pomo.durs[S.pomo.phase];
+  const pomoActive = () => S.pomo.running || S.pomo.left < pomoTotal();
+  const pomoNextPhase = () => S.pomo.phase === 'focus' ? (S.pomo.done + 1 >= S.pomo.every ? 'long' : 'short') : 'focus';
+  const RING = 2 * Math.PI * 90;
+  function pomoNextLine() {
+    const n = pomoNextPhase();
+    return n === 'focus' ? `Next: focus ${S.pomo.phase === 'long' ? 1 : S.pomo.done + 1} of ${S.pomo.every}` : `Next: ${PH[n].toLowerCase()}, ${Math.round(S.pomo.durs[n] / 60)} min`;
+  }
+  function renderFocus() {
+    const P = S.pomo, idle = !pomoActive();
+    const dots = Array.from({ length: P.every }, (_, i) => `<i class="${i < P.done ? 'on' : ''} ${P.phase === 'focus' && i === P.done ? 'cur' : ''}"></i>`).join('');
+    $('#pFocus').innerHTML = `<div class="pomo" data-phase="${P.phase}">
+      <div class="ring ${idle ? 'idle' : ''}" id="ring" role="timer" aria-label="${PH[P.phase]}, ${fmtT(P.left)} left">
+        <svg viewBox="0 0 200 200"><circle class="trk" cx="100" cy="100" r="90"/><circle class="arc" id="ringArc" cx="100" cy="100" r="90" stroke-dasharray="${RING.toFixed(2)}" stroke-dashoffset="${(RING * (1 - P.left / pomoTotal())).toFixed(2)}"/></svg>
+        <div class="mid"><b id="pomoTime">${fmtT(P.left)}</b><span>${P.running ? 'remaining' : idle ? 'ready' : 'paused'}</span></div>
+      </div>
+      <div class="pomo-side">
+        <div class="pomo-phase">${PH[P.phase]}<small>${P.phase === 'focus' ? `session ${P.done + 1} of ${P.every}` : P.phase === 'long' ? 'you earned it' : 'stretch, drink water'}</small></div>
+        <div class="pomo-dots" aria-label="${P.done} of ${P.every} focus sessions done">${dots}<em>${P.done} of ${P.every} until a long break</em></div>
+        <div class="pomo-btns">
+          <button class="pbtn main" data-pomo="toggle">${P.running ? ICON.pause + 'Pause' : ICON.play + (idle ? 'Start' : 'Resume')}</button>
+          <button class="pbtn" data-pomo="skip" title="Skip to the next phase">${ICON.next}Skip</button>
+          <button class="pbtn" data-pomo="reset" title="Back to the start of this phase"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>Reset</button>
+        </div>
+        <div class="pomo-next">${pomoNextLine()}</div>
+      </div></div>`;
+  }
+  function pomoUpdate() {
+    const P = S.pomo;
+    const t = $('#pomoTime'); if (t) t.textContent = fmtT(P.left);
+    const a = $('#ringArc'); if (a) a.setAttribute('stroke-dashoffset', (RING * (1 - P.left / pomoTotal())).toFixed(2));
+    const c = $('#colPm'); if (c) c.textContent = fmtT(P.left);
+  }
+  function pomoAdvance(counted) {
+    const P = S.pomo, n = pomoNextPhase();
+    if (P.phase === 'focus' && counted) P.done++;
+    if (P.phase === 'long') P.done = 0;
+    P.phase = n; P.left = pomoTotal(); P.running = false;
+  }
+  function pomoFinish() {
+    const P = S.pomo, was = P.phase;
+    pomoAdvance(true);
+    sound('Glass');
+    const n = P.phase;
+    const p = was === 'focus'
+      ? { kind: 'pomo', brk: true, title: 'Focus done', sub: `Take ${Math.round(P.durs[n] / 60)} min${n === 'long' ? ' · long break' : ''}` }
+      : { kind: 'pomo', brk: false, title: 'Break over', sub: `Ready for focus ${P.done + 1} of ${P.every}` };
+    if (S.mode === 'collapsed') { S.peek = p; setMode('peek', { auto: 4000 }); log('pomo.phase_done', `<span class="act">${p.title} → peek 4 s</span>`); }
+    else { toast(`${p.title} · ${p.sub}`, 3600); log('pomo.phase_done', `<span class="skip">${p.title}: island is open, status line instead</span>`); }
+    renderFocus(); renderIsland();
+  }
+  function pomoTick() {
+    const P = S.pomo; if (!P.running) return;
+    P.left--;
+    if (P.left <= 0) { pomoFinish(); return; }
+    pomoUpdate();
+  }
+  function pomoAct(a) {
+    const P = S.pomo;
+    if (a === 'toggle') P.running = !P.running;
+    else if (a === 'skip') pomoAdvance(false);
+    else if (a === 'reset') { P.running = false; P.left = pomoTotal(); }
+    renderFocus(); renderIsland(); renderStates();
+  }
+
   function renderCamera() {
     $('#pCamera').innerHTML = `<div class="cam">
       <div class="cam-view ${S.mirror ? 'flip' : ''}" role="img" aria-label="Live camera preview"><div class="shelf"></div><div class="torso"></div><div class="head"></div></div>
@@ -1431,7 +1553,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     $('#sessPick').innerHTML = S.sessions.map(s => `<label><input type="radio" name="sess" id="pick-${s.id}" value="${s.id}" ${S.target === s.id ? 'checked' : ''}><span>${esc(s.cwd)}</span></label>`).join('');
   }
 
-  function renderAll() { renderIsland(); renderHome(); renderVeil(); renderMusic(); renderCamera(); renderCalendar(); renderEmail(); renderClaude(); renderRules(); renderTerm(); renderDesk(); renderStates(); renderSessPick(); }
+  function renderAll() { renderIsland(); renderHome(); renderVeil(); renderMusic(); renderCamera(); renderCalendar(); renderEmail(); renderFocus(); renderClaude(); renderRules(); renderTerm(); renderDesk(); renderStates(); renderSessPick(); }
 
   /* ---------- sound ---------- */
   let ac;
@@ -1551,6 +1673,13 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     } else if (kind === 'cal.reset') {
       S.cal.busy = false; S.cal.denied = false; S.cal.rem.forEach(r => r.done = false);
       $('#calDenyBtn').textContent = 'Deny access'; resetCal(); renderCalendar();
+    } else if (kind.startsWith('pomo.')) {
+      const P = S.pomo, a = kind.slice(5);
+      if (a === 'start') { P.running = true; if (P.left === pomoTotal() && P.phase !== 'focus') { P.phase = 'focus'; P.left = pomoTotal(); } setMode('expanded', { tab: 'focus', pinned: true }); }
+      else if (a === 'last5') { P.running = true; P.left = Math.min(P.left, 5); }
+      else if (a === 'finish') { P.running = true; P.left = 1; }
+      else if (a === 'reset') { P.phase = 'focus'; P.done = 0; P.left = pomoTotal(); P.running = false; }
+      renderFocus(); renderIsland(); renderStates();
     } else if (kind.startsWith('shelf.')) {
       simShelf(kind.slice(6));
     } else if (kind === 'config.break') {
@@ -1604,6 +1733,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     if (act && act.dataset.act === 'settings') { openSettings(); return; }
     const cam = e.target.closest('[data-cam]');
     if (cam) { const c = cam.dataset.cam; if (c === 'mirror') { S.mirror = !S.mirror; renderCamera(); } else if (c === 'close') { S.tab = 'music'; renderTabs(); renderStates(); } else toast('Only one camera found'); return; }
+    const pm = e.target.closest('[data-pomo]'); if (pm) { pomoAct(pm.dataset.pomo); return; }
     const tab = e.target.closest('[data-tab]');
     if (tab) { if (tab.dataset.tab === 'calendar' && S.tab !== 'calendar') { resetCal(); renderCalendar(); } S.tab = tab.dataset.tab; renderTabs(); renderStates(); return; }
     const go = e.target.closest('[data-go]');
@@ -1733,7 +1863,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   $('#soundOn').addEventListener('change', e => { S.sound = e.target.checked; });
 
   /* ---------- keyboard ---------- */
-  const tabsNow = () => ['home', 'music', 'camera', 'calendar', 'email'].concat(S.dev ? ['claude'] : [], ['rules']);
+  const tabsNow = () => ['home', 'music', 'camera', 'calendar', 'email', 'focus'].concat(S.dev ? ['claude'] : [], ['rules']);
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.matches('input[type="text"], textarea')) return;
@@ -1752,6 +1882,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
       else tickMusic();
     }
     tickClaude();
+    pomoTick();
   }
 
   /* ---------- Settings window ---------- */
@@ -1760,6 +1891,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
     email: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/>',
     camera: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    focus: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/>',
     tray: '<path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z"/>',
     look: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor"/>',
     rules: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
@@ -1834,6 +1966,19 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
         { t: 'Clear the tray on quit', k: 'clr', v: false }
       ]]
     ]],
+    focus: ['Focus timer', [
+      ['Lengths', [
+        { t: 'Focus', sl: [5, 60, 5, 25, ' min'], pk: 'focus' },
+        { t: 'Short break', sl: [1, 15, 1, 5, ' min'], pk: 'short' },
+        { t: 'Long break', sl: [5, 30, 5, 15, ' min'], pk: 'long' },
+        { t: 'Focus sessions before a long break', seg: ['3', '4', '5', '6'], v: 1 }
+      ]],
+      ['Behaviour', [
+        { t: 'Show the countdown on the collapsed island', d: 'Remaining time in the right slot while a session runs.', k: 'pomocol', v: true },
+        { t: 'Sound when a phase ends', k: 'pomosnd', v: true },
+        { t: 'Start the next phase automatically', d: 'Off by default: the timer waits for you.', k: 'pomoauto', v: false }
+      ]]
+    ]],
     look: ['Appearance', [
       ['Island', [
         { t: 'Accent colour', sw: ['#E07A4F', '#1ED760', '#86AEF7', '#F5C542', '#C686F2'], v: 0 },
@@ -1864,7 +2009,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   };
   const SETSTATE = { page: 'general' };
   function renderSettings() {
-    const order = ['general', 'music', 'email', 'camera', 'tray', 'look', 'rules', 'dev', 'about'];
+    const order = ['general', 'music', 'email', 'camera', 'focus', 'tray', 'look', 'rules', 'dev', 'about'];
     $('#setSide').innerHTML = `<div class="lights"><i data-set-close></i><i></i><i></i></div>
       <div class="set-app"><b></b>shima</div>` +
       order.map(k => `<button class="set-nav" data-set-page="${k}" aria-current="${SETSTATE.page === k}" ${k === 'dev' ? '' : ''}><svg viewBox="0 0 24 24">${SI[k]}</svg>${SET[k][0]}</button>`).join('');
@@ -1876,7 +2021,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     $('#setMain').innerHTML = groups.map(([g, rows]) => `<h4>${g}</h4><div class="set-group">` + rows.map((r, i) => {
       let ctl = '';
       if (r.k) ctl = `<button class="tg ${r.k === 'dev' ? (S.dev ? 'on' : '') : (r.v ? 'on' : '')}" role="switch" data-tg="${r.k}" ${r.off ? 'disabled style="opacity:.4"' : ''}></button>`;
-      else if (r.sl) ctl = `<input type="range" min="${r.sl[0]}" max="${r.sl[1]}" step="${r.sl[2]}" value="${r.sl[3]}" data-unit="${r.sl[4]}"><span class="val">${r.sl[3]}${r.sl[4]}</span>`;
+      else if (r.sl) ctl = `<input type="range" min="${r.sl[0]}" max="${r.sl[1]}" step="${r.sl[2]}" value="${r.sl[3]}" data-unit="${r.sl[4]}" ${r.pk ? `data-pk="${r.pk}"` : ''}><span class="val">${r.sl[3]}${r.sl[4]}</span>`;
       else if (r.sel) ctl = `<select ${r.sel.length < 2 ? 'disabled' : ''}>${r.sel.map(o => `<option>${o}</option>`).join('')}</select>`;
       else if (r.seg) ctl = `<div class="seg">${r.seg.map((o, j) => `<button class="${j === r.v ? 'on' : ''}">${o}</button>`).join('')}</div>`;
       else if (r.sw) ctl = `<div class="swatches">${r.sw.map((c, j) => `<i style="background:${c}" class="${j === r.v ? 'on' : ''}"></i>`).join('')}</div>`;
@@ -1906,7 +2051,12 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     const seg = e.target.closest('.seg button'); if (seg) { seg.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg)); return; }
     const sw = e.target.closest('.swatches i'); if (sw) { sw.parentElement.querySelectorAll('i').forEach(b => b.classList.toggle('on', b === sw)); return; }
   });
-  $('#setScrim').addEventListener('input', e => { if (e.target.type === 'range') e.target.nextElementSibling.textContent = e.target.value + e.target.dataset.unit; });
+  $('#setScrim').addEventListener('input', e => {
+    if (e.target.type !== 'range') return;
+    e.target.nextElementSibling.textContent = e.target.value + e.target.dataset.unit;
+    const k = e.target.dataset.pk;
+    if (k) { const wasIdle = !pomoActive(); S.pomo.durs[k] = +e.target.value * 60; if (wasIdle || S.pomo.phase !== k) { if (wasIdle) S.pomo.left = pomoTotal(); } renderFocus(); renderIsland(); }
+  });
 
   setInterval(tick, 1000);
   // running sessions narrate their work now and then

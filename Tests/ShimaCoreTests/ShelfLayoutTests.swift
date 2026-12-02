@@ -49,7 +49,8 @@ struct ShelfLayoutTests {
         #expect(NowPlayingLayout.tabRect(.calendar).maxX == 106)
         let notch = CGRect(x: 130.5, y: 0, width: 179, height: 32)
         #expect(!NowPlayingLayout.settingsButton.intersects(notch))
-        for tab in IslandTab.allCases { #expect(!NowPlayingLayout.tabRect(tab).intersects(notch)) }
+        // The strip has five slots; the sixth section never gets an icon of its own unless it is the open one.
+        for slot in 0..<5 { #expect(!NowPlayingLayout.tabRect(slot: slot).intersects(notch)) }
     }
 
     @Test func dotSitsAtTheTopRightOfTheHomeIcon() {

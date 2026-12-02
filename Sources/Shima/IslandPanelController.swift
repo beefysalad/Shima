@@ -22,6 +22,7 @@ final class IslandPanelController {
     var camera: CameraService?
     var calendar: CalendarService?
     var email: EmailService?
+    var focus: FocusService?
     var shelfService: ShelfService?
     var onCommand: (@MainActor (SpotifyCommand) -> Void)?
     var onSettings: (@MainActor () -> Void)?
@@ -32,6 +33,9 @@ final class IslandPanelController {
     private var region: HotRegion = .idle
     /// Target live flag; `state.live` is the applied one and only changes while the panel is small.
     private var desiredLive = false
+    /// Target for the Focus countdown wing; applied to `state.countdownShown` under the same rules as `live`.
+    private var desiredCountdown = false
+    private var desiredWing: CGFloat { IslandLayout.wingWidth(live: desiredLive, countdown: desiredCountdown) }
 
 
     init() {
@@ -88,6 +92,14 @@ final class IslandPanelController {
         hover.idleGeometryChanged()
     }
 
+    /// Desired Focus countdown wing, from the timer service. Applied like `setLive`.
+    func setFocusCountdown(_ shown: Bool) {
+        guard shown != desiredCountdown else { return }
+        desiredCountdown = shown
+        Log.layout.info("countdown desired=\(shown, privacy: .public)")
+        hover.idleGeometryChanged()
+    }
+
     func showPeek(_ item: PeekItem, duration: Duration) -> Bool {
         let previous = state.peek
         let replacesVisiblePeek = state.mode == .peek
@@ -118,7 +130,7 @@ final class IslandPanelController {
             state: state, media: media, notch: notch, hasNotch: hasNotch,
             debug: Self.debug, hitOpacity: Self.hitOpacity,
             onCommand: { [weak self] in self?.handle($0) },
-            onSettings: { [weak self] in self?.openSettings() }, camera: camera, calendar: calendar?.coordinator, email: email,
+            onSettings: { [weak self] in self?.openSettings() }, camera: camera, calendar: calendar?.coordinator, email: email, focus: focus,
             shelf: shelfService?.store, shelfService: shelfService,
             onShelfDragStarted: { [weak self] in self?.shelfDragOutStarted() })
         hover.reset()
@@ -162,9 +174,9 @@ final class IslandPanelController {
     private func perform(_ effect: HoverEffect) {
         switch effect {
         case .growPanel:
-            setPanelFrame(.expanded, live: state.live)
+            setPanelFrame(.expanded)
         case .growPanelForPeek:
-            setPanelFrame(.peek, live: state.live)
+            setPanelFrame(.peek)
         case .shrinkPanel:
             applyIdleGeometry(animated: true)
         case .setHotRegion(let r):
@@ -206,6 +218,8 @@ final class IslandPanelController {
         switch item {
         case .email:
             Log.peek.info("peek shown email")
+        case .focus:
+            Log.peek.info("peek shown focus")
         case .device(let device):
             Log.peek.info("peek shown \(device.kind.rawValue, privacy: .public)")
         }
@@ -226,30 +240,36 @@ final class IslandPanelController {
     /// wings in; turning it off snaps the wings out, then shrinks the frame.
     private func applyIdleGeometry(animated: Bool) {
         guard panel != nil else { return } // `place` applies it once the panel exists
-        if desiredLive && !state.live {
-            setPanelFrame(.idle, live: true)
+        let target = desiredWing
+        let applied = state.wingWidth
+        func apply() { state.live = desiredLive; state.countdownShown = desiredCountdown }
+        if target > applied {
+            setPanelFrame(.idle)
             if animated {
-                withAnimation(Self.spring) { state.live = true }
+                withAnimation(Self.spring) { apply() }
             } else {
                 var t = Transaction()
                 t.disablesAnimations = true
-                withTransaction(t) { state.live = true }
+                withTransaction(t) { apply() }
             }
             refreshHotRect()
-        } else if !desiredLive && state.live {
+        } else if target < applied {
             var t = Transaction()
             t.disablesAnimations = true
-            withTransaction(t) { state.live = false }
-            setPanelFrame(.idle, live: false)
+            withTransaction(t) { apply() }
+            setPanelFrame(.idle)
         } else {
-            setPanelFrame(.idle, live: state.live)
+            if state.live != desiredLive || state.countdownShown != desiredCountdown {
+                withAnimation(animated ? Self.spring : nil) { apply() }
+            }
+            setPanelFrame(.idle)
         }
     }
 
-    private func setPanelFrame(_ kind: FrameKind, live: Bool) {
+    private func setPanelFrame(_ kind: FrameKind) {
         let frame = switch kind {
         case .idle, .expanded:
-            IslandLayout.panelFrame(notch: notch, live: live, expanded: kind == .expanded)
+            IslandLayout.panelFrame(notch: notch, live: desiredWing > 0, wing: desiredWing, expanded: kind == .expanded)
         case .peek:
             IslandLayout.peekPanelFrame(notch: notch)
         }
@@ -263,12 +283,12 @@ final class IslandPanelController {
             trackingView.layoutSubtreeIfNeeded()
             hostingView.layoutSubtreeIfNeeded()
         }
-        Log.layout.info("frame \(kind.rawValue, privacy: .public) x=\(frame.minX, format: .fixed(precision: 1), privacy: .public) y=\(frame.minY, format: .fixed(precision: 1), privacy: .public) w=\(frame.width, format: .fixed(precision: 1), privacy: .public) h=\(frame.height, format: .fixed(precision: 1), privacy: .public) live=\(live, privacy: .public)")
+        Log.layout.info("frame \(kind.rawValue, privacy: .public) x=\(frame.minX, format: .fixed(precision: 1), privacy: .public) y=\(frame.minY, format: .fixed(precision: 1), privacy: .public) w=\(frame.width, format: .fixed(precision: 1), privacy: .public) h=\(frame.height, format: .fixed(precision: 1), privacy: .public) live=\(self.desiredWing > 0, privacy: .public)")
         refreshHotRect()
     }
 
     /// The idle hot rect follows the TARGET live flag (Spike 3), so a new wing is hoverable at once.
     private func refreshHotRect() {
-        trackingView.hotRect = IslandLayout.hotRect(region, notch: notch, live: desiredLive, panelFrame: panel?.frame ?? .zero)
+        trackingView.hotRect = IslandLayout.hotRect(region, notch: notch, live: desiredWing > 0, wing: desiredWing, panelFrame: panel?.frame ?? .zero)
     }
 }

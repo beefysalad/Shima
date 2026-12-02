@@ -72,8 +72,9 @@ public struct DevicePeek: Equatable, Sendable {
 public enum PeekItem: Equatable, Sendable {
     case device(DevicePeek)
     case email(EmailPeek)
+    case focus(FocusPeek)
 
     public var targetTab: IslandTab {
-        switch self { case .device: .music; case .email: .email }
+        switch self { case .device: .music; case .email: .email; case .focus: .focus }
     }
 }

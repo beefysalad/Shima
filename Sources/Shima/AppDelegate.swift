@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var camera = CameraService(state: islandController.state)
     private lazy var calendar = CalendarService(state: islandController.state, environment: environment)
     private lazy var email = EmailService(island: islandController, environment: environment)
+    private lazy var focus = FocusService(island: islandController, settings: settings.focusSettings, environment: environment)
     private lazy var shelf = ShelfService(environment: environment)
     private var statusItem: NSStatusItem?
     private let environment = ProcessInfo.processInfo.environment
@@ -47,6 +48,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         islandController.camera = camera
         islandController.calendar = calendar
         islandController.email = email
+        islandController.focus = focus
+        settings.onFocusSettingsChange = { [weak self] in self?.focus.apply($0) }
         islandController.shelfService = shelf
         shelf.onDragEvent = { [weak self] in self?.islandController.shelfDrag($0) }
         shelf.onDropped = { [weak self] in self?.islandController.state.selectedTab = .home }
@@ -59,6 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         spotify.start()
         devices.start()
         email.start()
+        focus.start()
         NotificationCenter.default.addObserver(
             self, selector: #selector(appBecameActive),
             name: NSApplication.didBecomeActiveNotification, object: nil)
@@ -74,6 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         terminationPending = true
         calendar.shutdown()
         email.shutdown()
+        focus.shutdown()
         shelf.shutdown()
         devices.stop()
         camera.shutdown { sender.reply(toApplicationShouldTerminate: true) }

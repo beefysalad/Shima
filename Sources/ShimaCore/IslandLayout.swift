@@ -28,25 +28,38 @@ public enum IslandLayout {
     public static let collapsedBottomRadius: CGFloat = 9
     public static let hoverMargin: CGFloat = 8
     public static let liveWingWidth: CGFloat = 33
+    /// Wing width while the Focus countdown shows: room for `24:59`, plus the equalizer when music is live too.
+    public static let countdownWingWidth: CGFloat = 52
+    public static let countdownWithMusicWingWidth: CGFloat = 72
 
-    public static func collapsedMetrics(notch: CGRect, live: Bool = false) -> IslandShapeMetrics {
-        IslandShapeMetrics(width: notch.width + (live ? 2 * liveWingWidth : 0), height: notch.height, bottomRadius: collapsedBottomRadius, earRadius: 0)
+    /// 0 when no wing shows. Both wings are the same width so the island stays centred on the notch.
+    public static func wingWidth(live: Bool, countdown: Bool) -> CGFloat {
+        switch (live, countdown) {
+        case (false, false): 0
+        case (true, false): liveWingWidth
+        case (false, true): countdownWingWidth
+        case (true, true): countdownWithMusicWingWidth
+        }
     }
 
-    public static func metrics(for mode: IslandMode, notch: CGRect, live: Bool = false) -> IslandShapeMetrics {
+    public static func collapsedMetrics(notch: CGRect, live: Bool = false, wing: CGFloat = liveWingWidth) -> IslandShapeMetrics {
+        IslandShapeMetrics(width: notch.width + (live ? 2 * wing : 0), height: notch.height, bottomRadius: collapsedBottomRadius, earRadius: 0)
+    }
+
+    public static func metrics(for mode: IslandMode, notch: CGRect, live: Bool = false, wing: CGFloat = liveWingWidth) -> IslandShapeMetrics {
         switch mode {
-        case .collapsed: collapsedMetrics(notch: notch, live: live)
+        case .collapsed: collapsedMetrics(notch: notch, live: live, wing: wing)
         case .peek: peek
         case .expanded: expanded
         }
     }
 
-    public static func idleFrame(notch: CGRect, live: Bool = false) -> CGRect {
-        live ? notch.insetBy(dx: -liveWingWidth, dy: 0) : notch
+    public static func idleFrame(notch: CGRect, live: Bool = false, wing: CGFloat = liveWingWidth) -> CGRect {
+        live ? notch.insetBy(dx: -wing, dy: 0) : notch
     }
 
-    public static func panelFrame(notch: CGRect, live: Bool = false, expanded: Bool) -> CGRect {
-        guard expanded else { return idleFrame(notch: notch, live: live) }
+    public static func panelFrame(notch: CGRect, live: Bool = false, wing: CGFloat = liveWingWidth, expanded: Bool) -> CGRect {
+        guard expanded else { return idleFrame(notch: notch, live: live, wing: wing) }
         return panelFrame(notch: notch, metrics: Self.expanded)
     }
 
@@ -64,10 +77,10 @@ public enum IslandLayout {
     /// - Parameter live: The TARGET live state for idle geometry, independent of
     ///   whether the wings have been applied or animated in. Pass the target when
     ///   resizing the panel so a newly added wing is immediately hoverable.
-    public static func hotRect(_ region: HotRegion, notch: CGRect, live: Bool = false, panelFrame: CGRect) -> CGRect {
+    public static func hotRect(_ region: HotRegion, notch: CGRect, live: Bool = false, wing: CGFloat = liveWingWidth, panelFrame: CGRect) -> CGRect {
         switch region {
         case .idle:
-            idleFrame(notch: notch, live: live).offsetBy(dx: -panelFrame.minX, dy: -panelFrame.minY)
+            idleFrame(notch: notch, live: live, wing: wing).offsetBy(dx: -panelFrame.minX, dy: -panelFrame.minY)
         case .peek, .expanded:
             CGRect(origin: .zero, size: panelFrame.size)
         }

@@ -28,6 +28,6 @@ struct CalendarTypesTests {
     }
 
     @Test func tabOrder() {
-        #expect(IslandTab.allCases == [.home, .music, .camera, .calendar, .email])
+        #expect(IslandTab.allCases == [.home, .music, .camera, .calendar, .email, .focus])
     }
 }

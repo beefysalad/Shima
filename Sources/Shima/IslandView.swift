@@ -32,6 +32,7 @@ struct IslandView: View {
     var camera: CameraService? = nil
     var calendar: CalendarCoordinator? = nil
     var email: EmailService? = nil
+    var focus: FocusService? = nil
     var shelf: ShelfStore? = nil
     var shelfService: ShelfService? = nil
     var onShelfDragStarted: @MainActor () -> Void = {}
@@ -44,7 +45,7 @@ struct IslandView: View {
 
     private var fill: Color {
         if debug { return Color.red.opacity(0.85) }
-        if state.mode == .collapsed && !hasNotch && !state.live {
+        if state.mode == .collapsed && !hasNotch && state.wingWidth == 0 {
             return Color.black.opacity(hitOpacity == 0 ? 0.001 : hitOpacity)
         }
         return Color.black
@@ -55,9 +56,9 @@ struct IslandView: View {
             if state.mode == .expanded && hitOpacity > 0 {
                 Rectangle().fill(Color.black.opacity(hitOpacity))
             }
-            IslandShape(metrics: IslandLayout.metrics(for: state.mode, notch: notch, live: state.live))
+            IslandShape(metrics: IslandLayout.metrics(for: state.mode, notch: notch, live: state.wingWidth > 0, wing: state.wingWidth))
                 .fill(fill)
-            WingsView(state: state, media: media, notchWidth: notch.width)
+            WingsView(state: state, media: media, notchWidth: notch.width, focusTimer: focus?.timer)
             if debug {
                 Rectangle().strokeBorder(Color.red.opacity(0.6), lineWidth: 1)
             }
@@ -94,6 +95,12 @@ struct IslandView: View {
             }
         }
         .overlay(alignment: .top) {
+            if state.mode == .expanded && state.selectedTab == .focus, let focus {
+                FocusContent(service: focus)
+                    .transition(.tabSlide(state.tabDirection))
+            }
+        }
+        .overlay(alignment: .top) {
             PeekContent(state: state)
         }
         .overlay(alignment: .top) {
@@ -121,7 +128,7 @@ struct IslandView: View {
 }
 
 /// Outlined 24-unit glyphs copied from mockup/index.html (stroke 1.7, round caps and joins).
-enum HeaderGlyph { case home, music, camera, calendar, email, gear, more }
+enum HeaderGlyph { case home, music, camera, calendar, email, focus, gear, more }
 
 struct HeaderGlyphShape: Shape {
     let glyph: HeaderGlyph
@@ -156,6 +163,10 @@ struct HeaderGlyphShape: Shape {
         case .email:
             path.addRoundedRect(in: CGRect(x: rect.minX + 3.5 * k, y: rect.minY + 5.5 * k, width: 17 * k, height: 13 * k), cornerSize: CGSize(width: 2.5 * k, height: 2.5 * k))
             path.move(to: p(4.5, 7.5)); path.addLine(to: p(12, 13.5)); path.addLine(to: p(19.5, 7.5))
+        case .focus:
+            path.addEllipse(in: circle(12, 13.5, 7.5))
+            path.move(to: p(12, 9.5)); path.addLine(to: p(12, 13.5)); path.addLine(to: p(14.5, 15.5))
+            path.move(to: p(9.5, 3)); path.addLine(to: p(14.5, 3))
         case .calendar:
             path.addRoundedRect(in: CGRect(x: rect.minX + 4 * k, y: rect.minY + 5 * k, width: 16 * k, height: 15 * k),
                                 cornerSize: CGSize(width: 2.5 * k, height: 2.5 * k))
@@ -185,6 +196,11 @@ struct HeaderTabIcon: View {
             }
             if let slot = visibleTabs.firstIndex(of: .email), state.emailHasNewMail || state.emailNeedsSignIn {
                 Circle().fill(state.emailNeedsSignIn ? Color.red : Color.blue).frame(width: 4, height: 4)
+                    .position(x: NowPlayingLayout.tabRect(slot: slot).maxX - 3, y: NowPlayingLayout.tabRect(slot: slot).minY + 3)
+                    .allowsHitTesting(false)
+            }
+            if let slot = visibleTabs.firstIndex(of: .focus), let phase = state.focusBadge {
+                Circle().fill(FocusColors.color(for: phase)).frame(width: 4, height: 4)
                     .position(x: NowPlayingLayout.tabRect(slot: slot).maxX - 3, y: NowPlayingLayout.tabRect(slot: slot).minY + 3)
                     .allowsHitTesting(false)
             }
@@ -218,6 +234,7 @@ struct HeaderTabIcon: View {
         let hidden = IslandSections.hidden(pins: state.pinnedTabs, selected: state.selectedTab)
         if hidden.contains(.email), state.emailNeedsSignIn { return .red }
         if hidden.contains(.email), state.emailHasNewMail { return .blue }
+        if hidden.contains(.focus), let phase = state.focusBadge { return FocusColors.color(for: phase) }
         if hidden.contains(.home), shelfHasItems { return Color(red: 134 / 255, green: 174 / 255, blue: 247 / 255) }
         return nil
     }
@@ -229,6 +246,7 @@ struct HeaderTabIcon: View {
         case .camera: .camera
         case .calendar: .calendar
         case .email: .email
+        case .focus: .focus
         }
     }
 
@@ -245,6 +263,7 @@ struct HeaderTabIcon: View {
         case .camera: "Camera"
         case .calendar: "Calendar"
         case .email: "Email"
+        case .focus: "Focus"
         }
     }
 

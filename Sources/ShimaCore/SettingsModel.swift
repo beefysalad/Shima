@@ -33,6 +33,7 @@ public struct LoginItemToggle: Equatable, Sendable {
     public private(set) var equalizerMode: EqualizerMode
     public private(set) var devicePopupsEnabled: Bool
     public private(set) var pinnedTabs: [IslandTab]
+    public private(set) var focusSettings: FocusTimerSettings
     public private(set) var signingText = ""
     public let versionText: String
 
@@ -45,6 +46,7 @@ public struct LoginItemToggle: Equatable, Sendable {
     @ObservationIgnored public var onQuit: (@MainActor () -> Void)?
     @ObservationIgnored public var onEqualizerModeChange: (@MainActor (EqualizerMode) -> Void)?
     @ObservationIgnored public var onDevicePopupsChange: (@MainActor (Bool) -> Void)?
+    @ObservationIgnored public var onFocusSettingsChange: (@MainActor (FocusTimerSettings) -> Void)?
 
     @ObservationIgnored private let state: AppState
     @ObservationIgnored private let store: SettingsStore
@@ -71,6 +73,7 @@ public struct LoginItemToggle: Equatable, Sendable {
         self.devicePopupsEnabled = devicePopupsEnabled
         let pins = store.pinnedTabs
         self.pinnedTabs = pins
+        self.focusSettings = store.focusTimer
         state.equalizerMode = mode
         state.devicePopupsEnabled = devicePopupsEnabled
         state.pinnedTabs = pins
@@ -121,6 +124,13 @@ public struct LoginItemToggle: Equatable, Sendable {
         store.setPinnedTabs(next)
         pinnedTabs = next
         state.pinnedTabs = next
+    }
+
+    public func setFocusSettings(_ settings: FocusTimerSettings) {
+        store.setFocusTimer(settings)
+        guard settings != focusSettings else { return }
+        focusSettings = settings
+        onFocusSettingsChange?(settings)
     }
 
     public func openAutomationSettings() { onOpenURL?(SettingsLinks.automation) }

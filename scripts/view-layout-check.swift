@@ -365,6 +365,62 @@ import ShimaCore
         check(peekGone.span(in: 0..<376, ys: 33..<84, matching: isLight).isEmpty, "the banner must be hidden outside a peek")
         print("peek banner 340x76 in 376x84: silhouette, SF Symbol badge for all \(DeviceKind.allCases.count) kinds, title, name, battery, empty notch strip, no-battery, long name, low battery red, hidden outside peek PASS")
         check(!window.isVisible && !peekWindow.isVisible, "diagnostic window must remain offscreen")
+        // Focus timer: the section, the collapsed countdown, and a phase change.
+        do {
+            let focusController = IslandPanelController()
+            let service = FocusService(island: focusController, settings: FocusTimerSettings(), environment: [:], playSound: { _ in })
+            let fState = focusController.state
+            fState.mode = .expanded
+            fState.selectedTab = .focus
+            let focusHost = NSHostingView(rootView: ZStack(alignment: .top) {
+                IslandShape(metrics: IslandLayout.expanded).fill(Color.black)
+                FocusContent(service: service)
+            }.frame(width: IslandLayout.expanded.width, height: IslandLayout.expanded.height))
+            let focusWindow = NSWindow(contentRect: CGRect(x: 0, y: 0, width: IslandLayout.expanded.width, height: IslandLayout.expanded.height),
+                styleMask: .borderless, backing: .buffered, defer: false)
+            focusWindow.contentView = focusHost
+            focusHost.layoutSubtreeIfNeeded()
+            func save(_ host: NSView, _ name: String) {
+                host.displayIfNeeded()
+                guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
+                host.cacheDisplay(in: host.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appendingPathComponent(name))
+            }
+            let isOrange: (NSColor) -> Bool = { $0.alphaComponent > 0.9 && $0.redComponent > 0.7 && $0.redComponent - $0.blueComponent > 0.35 && $0.greenComponent > 0.2 && $0.greenComponent < 0.65 }
+            let isBreakGreen: (NSColor) -> Bool = { $0.alphaComponent > 0.9 && $0.greenComponent > 0.65 && $0.redComponent < 0.5 && $0.blueComponent < 0.7 }
+            let ready = render(focusHost)
+            save(focusHost, "focus-ready.png")
+            check(!ready.span(in: 20..<150, ys: 40..<190, matching: { $0.alphaComponent > 0.9 && $0.redComponent > 0.2 }).isEmpty, "focus ring and time must draw")
+            check(!ready.span(in: 160..<430, ys: 40..<190, matching: isOrange).isEmpty, "focus Start button must be orange")
+            service.toggle()
+            focusHost.layoutSubtreeIfNeeded()
+            let running = render(focusHost)
+            save(focusHost, "focus-running.png")
+            check(!running.span(in: 10..<150, ys: 40..<190, matching: isOrange).isEmpty, "running ring arc must be orange")
+            service.skip()
+            focusHost.layoutSubtreeIfNeeded()
+            let rest = render(focusHost)
+            save(focusHost, "focus-break.png")
+            check(!rest.span(in: 160..<430, ys: 40..<190, matching: isBreakGreen).isEmpty, "break phase must use the green accent")
+            check(rest.span(in: 10..<150, ys: 40..<190, matching: isOrange).isEmpty, "break phase ring must not be orange")
+            // Collapsed with the countdown wing.
+            service.toggle()
+            fState.mode = .collapsed
+            fState.countdownShown = true
+            let wing = IslandLayout.wingWidth(live: false, countdown: true)
+            let collapsed = NSHostingView(rootView: IslandView(state: fState, media: media, notch: notch, hasNotch: true, debug: false, hitOpacity: 0,
+                onCommand: { _ in }, onSettings: {}, focus: service))
+            let cw = NSWindow(contentRect: CGRect(x: 0, y: 0, width: notch.width + 2 * wing, height: 32), styleMask: .borderless, backing: .buffered, defer: false)
+            cw.isOpaque = false; cw.backgroundColor = .clear; cw.contentView = collapsed
+            collapsed.layoutSubtreeIfNeeded()
+            let wings = render(collapsed)
+            save(collapsed, "focus-collapsed.png")
+            let black: (NSColor) -> Bool = { $0.alphaComponent > 0.9 && $0.redComponent < 0.05 && $0.greenComponent < 0.05 && $0.blueComponent < 0.05 }
+            check(wings.rows(at: (notch.width + 2 * wing) / 2) { black($0) } == 0..<32, "countdown island must be black rows 0..<32")
+            let rightWing = Int(wing + notch.width)..<Int(notch.width + 2 * wing)
+            check(!wings.span(in: rightWing, ys: 4..<28, matching: isBreakGreen).isEmpty, "break countdown must show green text in the right wing")
+            print("focus: ring, accent per phase, collapsed countdown wing PASS")
+        }
         print("cacheDisplay pixel checks PASS; no window shown")
     }
 

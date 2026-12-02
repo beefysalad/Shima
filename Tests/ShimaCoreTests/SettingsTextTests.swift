@@ -111,7 +111,7 @@ import Testing
         #expect(bounds.contains(SettingsLayout.quitButton))
     }
     @Test func pagesHaveDistinctTitlesAndSymbols() {
-        #expect(SettingsPage.allCases.map(\.rawValue) == ["General", "Music", "Email", "Updates", "About"])
+        #expect(SettingsPage.allCases.map(\.rawValue) == ["General", "Music", "Email", "Focus", "Updates", "About"])
         #expect(Set(SettingsPage.allCases.map(\.symbol)).count == SettingsPage.allCases.count)
         #expect(SettingsPage.allCases.allSatisfy { !$0.subtitle.isEmpty })
     }

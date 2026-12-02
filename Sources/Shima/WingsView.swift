@@ -7,6 +7,7 @@ struct WingsView: View {
     let state: AppState
     let media: IslandMedia
     let notchWidth: CGFloat
+    var focusTimer: FocusTimer? = nil
 
     private var equalizerVisible: Bool {
         EqualizerPolicy.isVisible(island: state.mode, live: state.live, content: state.content)
@@ -17,19 +18,34 @@ struct WingsView: View {
                                     playing: state.nowPlaying?.state == .playing, frozen: media.equalizerFrozen)
     }
 
+    /// While no wing shows the frames keep their old 33 pt so the layout does not move; once one shows, both take its width.
+    private var wing: CGFloat { state.wingWidth > 0 ? state.wingWidth : IslandLayout.liveWingWidth }
+    private var showCountdown: Bool { state.countdownShown && state.mode != .expanded }
+
     var body: some View {
         HStack(spacing: 0) {
             miniArtwork
-                .frame(width: IslandLayout.liveWingWidth, height: 32)
+                .padding(.trailing, (IslandLayout.liveWingWidth - NowPlayingLayout.miniArtwork.width) / 2)
+                .frame(width: wing, height: 32, alignment: .trailing)
                 .opacity(state.live && (state.mode == .collapsed || state.mode == .peek) ? 1 : 0)
             Color.clear
                 .frame(width: notchWidth, height: 32)
-            EqualizerView(animating: animating)
-                .frame(width: NowPlayingLayout.equalizer.width, height: NowPlayingLayout.equalizer.height)
-                .frame(width: IslandLayout.liveWingWidth, height: 32)
-                .opacity(equalizerVisible ? 1 : 0)
+            ZStack(alignment: .leading) {
+                EqualizerView(animating: animating)
+                    .frame(width: NowPlayingLayout.equalizer.width, height: NowPlayingLayout.equalizer.height)
+                    .frame(width: IslandLayout.liveWingWidth, height: 32)
+                    .opacity(equalizerVisible ? 1 : 0)
+                if showCountdown, let focusTimer {
+                    let offset = state.live ? IslandLayout.liveWingWidth : 0
+                    FocusCountdown(timer: focusTimer)
+                        .frame(width: wing - offset, height: 32)
+                        .padding(.leading, offset)
+                        .transition(.opacity)
+                }
+            }
+            .frame(width: wing, height: 32, alignment: .leading)
         }
-        .frame(width: notchWidth + 2 * IslandLayout.liveWingWidth, height: 32)
+        .frame(width: notchWidth + 2 * wing, height: 32)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

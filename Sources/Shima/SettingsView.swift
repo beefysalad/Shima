@@ -39,6 +39,7 @@ struct SettingsView: View {
                         case .general: general
                         case .music: music
                         case .email: if let email { EmailSettingsContent(service: email) }
+                        case .focus: FocusSettingsContent(model: model)
                         case .updates: updates
                         case .about: about
                         }

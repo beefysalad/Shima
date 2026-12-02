@@ -45,6 +45,7 @@ import Foundation
     public static let equalizerModeKey = "equalizerMode"
     public static let devicePopupsKey = "devicePopups"
     public static let pinnedTabsKey = "pinnedTabs"
+    public static let focusTimerKey = "focusTimer"
 
     private let storage: PreferenceStorage
 
@@ -81,5 +82,23 @@ import Foundation
         let value = enabled ? "on" : "off"
         guard storage.string(forKey: Self.devicePopupsKey) != value else { return }
         storage.setString(value, forKey: Self.devicePopupsKey)
+    }
+
+    /// Stored as "focus,short,long,sessions,countdown,sound,auto" (minutes, then 1 or 0). Anything unreadable falls back to the defaults.
+    public var focusTimer: FocusTimerSettings {
+        guard let raw = storage.string(forKey: Self.focusTimerKey) else { return FocusTimerSettings() }
+        let parts = raw.split(separator: ",").map { Int($0) }
+        guard parts.count == 7, !parts.contains(where: { $0 == nil }) else { return FocusTimerSettings() }
+        let v = parts.compactMap { $0 }
+        return FocusTimerSettings(focusMinutes: v[0], shortBreakMinutes: v[1], longBreakMinutes: v[2], sessionsBeforeLongBreak: v[3],
+                                  showCollapsedCountdown: v[4] != 0, playCompletionSound: v[5] != 0, autoStartNextPhase: v[6] != 0)
+    }
+
+    public func setFocusTimer(_ s: FocusTimerSettings) {
+        let value = [s.focusMinutes, s.shortBreakMinutes, s.longBreakMinutes, s.sessionsBeforeLongBreak,
+                     s.showCollapsedCountdown ? 1 : 0, s.playCompletionSound ? 1 : 0, s.autoStartNextPhase ? 1 : 0]
+            .map(String.init).joined(separator: ",")
+        guard storage.string(forKey: Self.focusTimerKey) != value else { return }
+        storage.setString(value, forKey: Self.focusTimerKey)
     }
 }

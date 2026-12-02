@@ -239,7 +239,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .status-pill.toast { color: var(--i-ink); }
 
 .body { position: absolute; top: 34px; left: 0; right: 0; bottom: 0; padding: 14px 20px 20px; }
-.panel { height: 100%; }
+.panel { position: absolute; left: 20px; right: 20px; top: 14px; bottom: 20px; }
+.panel.in-down { animation: pIn .34s cubic-bezier(.2,.8,.2,1) both; --dy: 22px; }
+.panel.in-up { animation: pIn .34s cubic-bezier(.2,.8,.2,1) both; --dy: -22px; }
+.panel.out-down { animation: pOut .24s cubic-bezier(.4,0,.8,.4) both; --dy: -22px; pointer-events: none; }
+.panel.out-up { animation: pOut .24s cubic-bezier(.4,0,.8,.4) both; --dy: 22px; pointer-events: none; }
+@keyframes pIn { from { opacity: 0; transform: translateY(var(--dy)); } to { opacity: 1; transform: none; } }
+@keyframes pOut { to { opacity: 0; transform: translateY(var(--dy)); } }
+@media (prefers-reduced-motion: reduce) { .panel[class*="in-"], .panel[class*="out-"] { animation-duration: .01s; } }
+.pager { position: absolute; right: 8px; top: calc(50% + 17px); transform: translateY(-50%); display: grid; gap: 6px; z-index: 2; pointer-events: none; }
+.pager i { width: 4px; height: 4px; border-radius: 2px; background: var(--i-ink3); opacity: .55; transition: height .25s var(--spring), background .2s, opacity .2s; justify-self: center; }
+.pager i.on { height: 14px; background: var(--i-ink); opacity: 1; }
+.gear.more[aria-expanded="true"] { color: var(--i-ink); background: var(--i-fill2); }
+.more-pop { position: absolute; right: 12px; top: 38px; z-index: 6; width: 268px; padding: 8px; border-radius: 16px; background: #1a1b1e; box-shadow: 0 0 0 1px rgba(255,255,255,.09), 0 18px 40px rgba(0,0,0,.6); display: none; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.more-pop.on { display: grid; animation: pIn .22s cubic-bezier(.2,.8,.2,1) both; --dy: -6px; }
+.more-pop .mi { position: relative; border: 0; background: transparent; color: var(--i-ink2); border-radius: 11px; height: 62px; display: grid; place-content: center; justify-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; }
+.more-pop .mi svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.more-pop .mi:hover { background: var(--i-fill); color: var(--i-ink); }
+.more-pop .mi[aria-current="true"] { background: var(--i-fill2); color: var(--i-ink); }
+.more-pop .mi .badge { position: absolute; top: 9px; right: 20px; width: 6px; height: 6px; border-radius: 50%; background: var(--claude); }
+.more-pop .mi .badge.mail { background: var(--mail); }
+.more-pop .mi .badge.shelf { background: var(--done); }
+.more-pop .mi .badge.err { background: var(--danger); }
 
 /* --- Now Playing --- */
 .np { display: grid; grid-template-columns: 136px 1fr 200px; gap: 20px; height: 100%; }
@@ -523,6 +544,54 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   .srow.needs { box-shadow: inset 0 0 0 1.5px rgba(224,122,79,.75); }
 }
 
+/* --- Email tab (provider-neutral; Gmail is the first provider; headers only) --- */
+:root { --mail: #4DA3FF; }
+.tab .badge.mail { background: var(--mail); }
+.peek-badge.mail { background: rgba(77,163,255,.16); color: var(--mail); }
+.peek-badge.mail svg, .mail-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.peek-count { flex: none; font: 600 11.5px var(--font); font-variant-numeric: tabular-nums; color: var(--mail); background: rgba(77,163,255,.16); border-radius: 999px; padding: 2px 8px; }
+.mail { height: 100%; display: grid; grid-template-rows: 24px minmax(0, 1fr); gap: 8px; }
+.mail-head { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; color: var(--i-ink2); }
+.mail-head b { font-size: 13px; font-weight: 650; color: var(--i-ink); }
+.mail-head .sp { flex: 1; }
+.mail-head .st { white-space: nowrap; color: var(--i-ink3); font-variant-numeric: tabular-nums; }
+.mail-head .st.warn { color: var(--claude); }
+.mail-open { border: 0; background: var(--i-fill); color: var(--i-ink); border-radius: 8px; height: 22px; padding: 0 10px; font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+.mail-open:hover { background: var(--i-fill2); }
+.mail-open svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mail-list { display: grid; align-content: start; gap: 2px; min-height: 0; }
+.mrow { display: grid; grid-template-columns: 26px 150px minmax(0, 1fr) auto; gap: 12px; align-items: center; height: 33px; padding: 0 8px; margin: 0 -8px; border: 0; border-radius: 9px; background: transparent; color: var(--i-ink); text-align: left; width: calc(100% + 16px); }
+.mrow:hover { background: var(--i-fill); }
+.mrow .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #0b0d10; }
+.mrow .who { font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow .sub { font-size: 12.5px; color: var(--i-ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow time { font-size: 11.5px; color: var(--i-ink3); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 62px; text-align: right; }
+.mrow.new .who::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--mail); margin-left: 7px; vertical-align: 1px; }
+.mail.stale .mrow { opacity: .62; }
+.mail-more { font-size: 11.5px; color: var(--i-ink3); padding: 4px 0 0 38px; }
+.mail-more button { border: 0; background: none; color: var(--i-ink2); font: inherit; font-weight: 600; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+.mail-bar { display: flex; align-items: center; gap: 8px; height: 26px; margin: 0 0 2px; padding: 0 10px; border-radius: 8px; background: var(--i-fill); font-size: 12px; color: var(--i-ink2); }
+.mail-bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--claude); flex: none; }
+.mail-skel { height: 33px; display: grid; grid-template-columns: 26px 150px minmax(0, 1fr) 62px; gap: 12px; align-items: center; }
+.mail-skel i { height: 10px; border-radius: 5px; background: var(--i-fill); }
+.mail-skel i:first-child { height: 26px; border-radius: 50%; }
+.mail-skel i { animation: sk 1.3s ease-in-out infinite alternate; }
+@keyframes sk { to { background: var(--i-fill2); } }
+@media (prefers-reduced-motion: reduce) { .mail-skel i { animation: none; } }
+.mail-center { height: 100%; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; padding-bottom: 8px; }
+.mail-center .mail-ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(77,163,255,.16); color: var(--mail); }
+.mail-center .mail-ico svg { width: 22px; height: 22px; }
+.mail-center .mail-ico.warn { background: rgba(224,122,79,.16); color: var(--claude); }
+.mail-center b { font-size: 14px; font-weight: 650; }
+.mail-center p { margin: 0; font-size: 12.5px; color: var(--i-ink2); max-width: 340px; line-height: 1.4; }
+.mail-center .mbtn { margin-top: 4px; border: 0; border-radius: 10px; height: 32px; padding: 0 16px; font-size: 12.5px; font-weight: 650; background: var(--mail); color: #07131f; }
+.mail-center .mbtn:hover { filter: brightness(1.08); }
+.mail-center .mbtn.ghost { background: var(--i-fill); color: var(--i-ink); }
+.mail-center .mbtn.ghost:hover { background: var(--i-fill2); }
+.set-id { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #f2f2f4; }
+.set-id i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: #0b0d10; background: var(--mail); }
+.warn-t { color: #ffb08a; }
+
 /* --- Settings window (NotchBox-style: sidebar + grouped rows) --- */
 .set-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; place-items: center; z-index: 50; }
 .set-scrim.on { display: grid; }
@@ -612,6 +681,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
                       <button class="tab" role="tab" data-tab="music" id="tab-music" aria-label="Music" title="Music"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
                       <button class="tab" role="tab" data-tab="camera" id="tab-camera" aria-label="Camera" title="Camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
                       <button class="tab" role="tab" data-tab="calendar" id="tab-calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button>
+                      <button class="tab" role="tab" data-tab="email" id="tab-email" aria-label="Email" title="Email"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/></svg></button>
                       <button class="tab" role="tab" data-tab="claude" id="tab-claude" aria-label="Claude sessions (developer)" title="Claude sessions (developer)" hidden><svg viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 18h7"/></svg></button>
                       <button class="tab" role="tab" data-tab="rules" id="tab-rules" aria-label="Automations" title="Automations" hidden><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></button>
                     </div>
@@ -620,11 +690,14 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
                   <div class="body">
                     <div class="panel" data-panel="home" id="pHome"></div>
                     <div class="panel" data-panel="music" id="pMusic"></div>
+                    <div class="panel" data-panel="email" id="pEmail" hidden></div>
                     <div class="panel" data-panel="claude" id="pClaude" hidden></div>
                     <div class="panel" data-panel="camera" id="pCamera" hidden></div>
                     <div class="panel" data-panel="calendar" id="pCalendar" hidden></div>
                     <div class="panel" data-panel="rules" id="pRules" hidden></div>
                   </div>
+                  <div class="pager" id="pager" aria-hidden="true"></div>
+                  <div class="more-pop" id="morePop" role="group" aria-label="All sections"></div>
                   <div class="veil" id="veil" role="status" aria-live="polite"></div>
                 </div>
               </div>
@@ -648,6 +721,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
         <button class="sbtn" data-state="music">Now Playing <small>M1</small></button>
         <button class="sbtn" data-state="camera">Camera <small>new</small></button>
         <button class="sbtn" data-state="calendar">Calendar <small>new</small></button>
+        <button class="sbtn" data-state="email">Email <small>new</small></button>
         <button class="sbtn" data-state="claude" id="stClaude" hidden>Claude <small>dev</small></button>
         <button class="sbtn" data-state="rules">Automations <small>M4</small></button>
       </div>
@@ -706,6 +780,21 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
         </div>
       </div>
       <div class="group">
+        <span class="glabel">Email</span>
+        <div class="btns">
+          <button class="btn" data-sim="email.connect">Connect Gmail <code>baseline, no peek</code></button>
+          <button class="btn" data-sim="email.arrive">1 new email <code>peek 4 s</code></button>
+          <button class="btn" data-sim="email.burst">3 arrive in one check <code>one summary</code></button>
+          <button class="btn" data-sim="email.overflow">24 unread</button>
+          <button class="btn" data-sim="email.empty">Inbox zero</button>
+          <button class="btn" data-sim="email.loading">Loading</button>
+          <button class="btn" data-sim="email.offline" id="mailOffBtn">Go offline</button>
+          <button class="btn" data-sim="email.revoke">Sign-in expired</button>
+          <button class="btn" data-sim="email.disconnect">Disconnect</button>
+        </div>
+        <p class="note">Headers only, one account, checked about every 60 s while the Mac is awake. A peek shows only while the island is collapsed; if it is open or showing another banner, the Email tab gets a blue dot instead. Hovering an email peek opens the Email tab (other peeks open Music). Mail that was already unread when you connect, or after a re-sign-in, is never announced.</p>
+      </div>
+      <div class="group">
         <span class="glabel">Config and sound</span>
         <div class="btns">
           <button class="btn" data-sim="config.break" id="cfgBtn">Save a broken config.toml</button>
@@ -718,7 +807,9 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
       <h2>Keyboard and pointer</h2>
       <dl class="keys">
         <div><dt><kbd>Esc</kbd></dt><dd>Collapse the island</dd></div>
-        <div><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Home, Music, Camera, Calendar, (Claude), Rules</dd></div>
+        <div><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Home, Music, Camera, Calendar, Email, (Claude), Rules</dd></div>
+        <div><dt>Scroll</dt><dd>Two fingers up or down on the open island: next or previous section, sliding</dd></div>
+        <div><dt><kbd>&hellip;</kbd></dt><dd>All sections in a grid; Settings picks which 4 get an icon in the bar</dd></div>
         <div><dt>Hover</dt><dd>Expand; leave to collapse</dd></div>
         <div><dt>Drop</dt><dd>Drag files, text or links onto the notch from any tab. A veil shows; the drop lands on Home</dd></div>
         <div><dt>Drag out</dt><dd>Drag a shelf chip onto the desktop. It copies; the chip stays</dd></div>
@@ -841,6 +932,10 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     rem: [ { id: 'r1', t: 'Reply to landlord', due: 'Overdue', over: true, done: false },
            { id: 'r2', t: 'Renew passport', due: 'Today', over: false, done: false } ] };
   S.devPop = true;
+  S.pins = ['home', 'music', 'calendar', 'email']; S.more = false;
+  const PIN_MAX = 4, SECT_LABEL = { home: 'Home', music: 'Music', camera: 'Camera', calendar: 'Calendar', email: 'Email' };
+  const sections = () => Object.keys(SECT_LABEL).concat(S.dev ? ['claude'] : []);
+  let tabLast = null, tabWasExp = false;
   S.devices = [ { name: 'AirPods 4', kind: 'earbuds', battery: 82 }, { name: 'Keychron K3', kind: 'keyboard', battery: null } ];
   const DEVICES = {
     airpods: { name: 'Patrick’s AirPods 4', kind: 'earbuds', battery: 82 },
@@ -863,10 +958,10 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   /* ---------- mode control ---------- */
   function setMode(mode, o = {}) {
     clearTimeout(T.auto); clearTimeout(T.leave);
-    if (mode === 'expanded' && S.mode !== 'expanded' && !o.tab) S.tab = 'music';
+    if (mode === 'expanded' && S.mode !== 'expanded' && !o.tab) S.tab = S.mode === 'peek' && S.peek && S.peek.kind === 'email' ? 'email' : 'music';
     if (mode === 'expanded' && (S.mode !== 'expanded' || (o.tab === 'calendar' && S.tab !== 'calendar'))) resetCal();
     S.mode = mode;
-    if (mode !== 'expanded') S.veil = false;
+    if (mode !== 'expanded') { S.veil = false; S.more = false; }
     if (o.tab) S.tab = o.tab;
     S.pinned = !!o.pinned;
     if (o.auto) T.auto = setTimeout(() => { if (!S.hover) setMode('collapsed'); }, o.auto);
@@ -916,6 +1011,11 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
       row.innerHTML = `<div class="peek-badge dev"><svg viewBox="0 0 24 24">${DEVGLYPH[d.kind] || DEVGLYPH.other}</svg></div>
         <div class="peek-text"><b>Connected</b><span>${esc(d.name)}</span></div>` +
         (d.battery != null ? `<div class="peek-batt ${low ? 'low' : ''}">${d.battery}%${battGlyph(d.battery)}</div>` : '');
+    } else if (p.kind === 'email') {
+      const its = p.items, n = its.length, hide = S.email.hide, uniq = [...new Set(its.map(x => x[0]))];
+      const t = hide ? (n > 1 ? `${n} new emails` : 'New email') : n === 1 ? its[0][0] : `${n} new emails`;
+      const sub = hide ? 'In your inbox' : n === 1 ? its[0][1] : uniq.slice(0, 2).join(', ') + (uniq.length > 2 ? ` and ${uniq.length - 2} more` : '');
+      row.innerHTML = `<div class="peek-badge mail" aria-hidden="true">${EM_ICO}</div><div class="peek-text"><b>${esc(t)}</b><span>${esc(sub)}</span></div>`;
     } else if (p.kind === 'claude') {
       row.innerHTML = `<div class="peek-badge">${ICON.hand}</div><div class="peek-text"><b>${esc(p.title)}</b><span>${p.sub}</span></div>`;
     } else {
@@ -929,21 +1029,50 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   function renderTabs() {
     $$('.tab').forEach(b => {
       const on = b.dataset.tab === S.tab;
-      b.setAttribute('aria-selected', on);
       b.tabIndex = S.mode === 'expanded' ? 0 : -1;
-      if (b.dataset.tab === 'claude') b.hidden = !S.dev;
+      if (b.dataset.more !== undefined) return;
+      b.setAttribute('aria-selected', on);
+      b.hidden = !(S.pins.includes(b.dataset.tab) || b.dataset.tab === S.tab || (b.dataset.tab === 'claude' && S.dev));
       b.querySelector('.badge')?.remove();
       if (b.dataset.tab === 'claude' && S.sessions.some(s => s.state === 'needs')) b.insertAdjacentHTML('beforeend', '<i class="badge"></i>');
       if (b.dataset.tab === 'home' && S.shelf.length) b.insertAdjacentHTML('beforeend', '<i class="badge shelf" title="Shelf has items"></i>');
+      if (b.dataset.tab === 'email') {
+        const E = S.email, viewing = S.mode === 'expanded' && S.tab === 'email', lab = 'Email' + (E.st === 'ready' && E.total ? `, ${E.total} unread` : E.st === 'reauth' ? ', sign in again' : '') + (E.fresh && !viewing ? ', new mail' : '');
+        b.setAttribute('aria-label', lab); b.title = lab;
+        if (E.st === 'reauth') b.insertAdjacentHTML('beforeend', '<i class="badge err"></i>');
+        else if (E.fresh && !viewing) b.insertAdjacentHTML('beforeend', '<i class="badge mail"></i>');
+      }
       if (b.dataset.tab === 'rules' && !S.configOk) b.insertAdjacentHTML('beforeend', '<i class="badge err"></i>');
     });
-    $$('.panel').forEach(p => { p.hidden = p.dataset.panel !== S.tab; });
+    if (tabLast && tabLast !== S.tab) S.more = false;
+    if (tabLast && tabLast !== S.tab && tabWasExp && S.mode === 'expanded' && !reduced.matches) {
+      const ord = sections(), dir = ord.indexOf(S.tab) > ord.indexOf(tabLast) ? 'down' : 'up';
+      const run = (p, cls, hide) => { p.hidden = false; p.className = 'panel ' + cls; p.addEventListener('animationend', () => { p.className = 'panel'; if (hide) p.hidden = p.dataset.panel !== S.tab; }, { once: true }); };
+      $$('.panel').forEach(p => { const k = p.dataset.panel; if (k === S.tab) run(p, 'in-' + dir); else if (k === tabLast) run(p, 'out-' + dir, true); else { p.hidden = true; p.className = 'panel'; } });
+    } else $$('.panel').forEach(p => { p.hidden = p.dataset.panel !== S.tab; p.className = 'panel'; });
+    tabLast = S.tab; tabWasExp = S.mode === 'expanded';
+    renderMore();
+    if (S.mode === 'expanded' && S.tab === 'email' && S.email.fresh) { renderEmail(); S.email.fresh = 0; }
   }
 
+  function renderMore() {
+    const pop = $('#morePop');
+    renderWing();
+    pop.classList.toggle('on', S.more);
+    $('#pager').innerHTML = sections().map(k => `<i class="${k === S.tab ? 'on' : ''}"></i>`).join('');
+    if (!S.more) return;
+    pop.innerHTML = sections().map(k => {
+      const b = $(`.tab[data-tab="${k}"]`), bd = b.querySelector('.badge');
+      const svg = b.querySelector('svg').outerHTML;
+      return `<button class="mi" data-tab="${k}" aria-current="${k === S.tab}">${svg}<span>${SECT_LABEL[k] || 'Claude'}</span>${bd ? `<i class="${bd.className}"></i>` : ''}</button>`;
+    }).join('');
+  }
   const GEAR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4Z"/></svg>';
   function renderWing() {
     const el = $('#wingRight');
-    const gear = `<button class="gear" data-act="settings" aria-label="Settings" title="Settings">${GEAR}</button>`;
+    const hb = $$('.tab[data-tab]').some(b => b.hidden && sections().includes(b.dataset.tab) && b.querySelector('.badge'));
+    const more = `<button class="gear more" data-more id="tab-more" aria-label="All sections" title="All sections" aria-haspopup="true" aria-expanded="${S.more}" style="position:relative"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></svg>${hb ? '<i class="badge" style="position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--claude)"></i>' : ''}</button>`;
+    const gear = more + `<button class="gear" data-act="settings" aria-label="Settings" title="Settings">${GEAR}</button>`;
     if (S.toast) { el.innerHTML = `<span class="status-pill toast">${esc(S.toast)}</span>${gear}`; return; }
     const parts = [];
     if (S.dev) {
@@ -1021,6 +1150,84 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     } else if (a === 'open-cal' || a === 'open-rem') { toast('Opens System Settings → Privacy'); return; }
     renderCalendar();
   });
+
+  /* ---------- Email tab (provider-neutral; Gmail is the first provider; headers only) ---------- */
+  const EM_POOL = [
+    ['Ana Reyes', 'Re: Booking form copy, two small changes', '9:38 AM'],
+    ['GitHub', 'Review requested on dink-avenue #18', '9:12 AM'],
+    ['Linear', 'SHI-42 moved to In Review', '8:47 AM'],
+    ['Stripe', 'Your payout of $1,240.00 is on its way', '8:05 AM'],
+    ['Mika Tanaka', 'Lunch tomorrow?', 'Yesterday'],
+    ['Apple Developer', 'The status of your app has changed', 'Yesterday'],
+    ['Vercel', 'Deployment ready: shima-site', 'Yesterday'],
+    ['Figma', 'Ana commented on “Notch states”', 'Wed'],
+    ['Landlord Co.', 'Rent receipt for November', 'Wed'],
+    ['Notion', 'Weekly digest for your workspace', 'Tue'],
+    ['Dr. Lim Clinic', 'Appointment reminder: Monday 10:00', 'Tue'],
+    ['Spotify', 'Your 2026 Wrapped is ready', 'Mon']
+  ];
+  const EM_NEW = [['Ana Reyes', 'Quick question about the booking form', '9:41 AM'], ['Sentry', 'New issue in shima: HoverTracker', '9:41 AM'], ['Mika Tanaka', 'Photos from Saturday', '9:41 AM']];
+  const EM_COL = ['#F2A07B', '#86AEF7', '#8FD9A8', '#E7C468', '#C9A2F0', '#7FD3D8', '#F29AB0'];
+  const emCol = n => EM_COL[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % EM_COL.length];
+  const EM_ICO = '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/></svg>';
+  const EM_OUT = '<svg viewBox="0 0 12 12"><path d="M4.5 2.5H2.5v7h7v-2M7 2.5h2.5V5M9.5 2.5 5.5 6.5"/></svg>';
+  // st: off | connecting | loading | ready | reauth. net: false shows stale data. One account in v1; provider is data, not layout.
+  S.email = { st: 'off', provider: 'Gmail', acct: 'you@gmail.com', total: 0, items: [], fresh: 0, net: true, stamp: '9:41 AM', pop: true, hide: false, n: 0 };
+  const emMk = a => ({ f: a[0], s: a[1], t: a[2], n: false });
+  function emUpdate() { renderEmail(); renderTabs(); renderPeek(); renderStates(); if ($('#setScrim').classList.contains('on')) renderSettings(); }
+  function emLoaded(total, items) {
+    const E = S.email; E.st = 'ready'; E.net = true; E.stamp = '9:41 AM'; E.items = items.map(emMk); E.total = total; E.fresh = 0;
+    log('email.baseline', `<span class="skip">${total} unread already there: not announced</span>`); emUpdate();
+  }
+  function emConnect() {
+    const E = S.email; clearTimeout(T.em); E.st = 'connecting'; emUpdate();
+    T.em = setTimeout(() => { E.st = 'loading'; emUpdate(); T.em = setTimeout(() => emLoaded(12, EM_POOL), 1400); }, 1800);
+  }
+  function emArrive(list) {
+    const E = S.email, items = list.map(a => ({ ...emMk(a), n: true }));
+    E.items.forEach(x => x.n = false);
+    E.items = items.reverse().concat(E.items); E.total += items.length; E.fresh += items.length;
+    const names = list.map(a => a[0]).join(', ');
+    if (!E.pop) log('email.arrived', `<span class="skip">${esc(names)}: Email pop-ups is off, Email tab gets a dot</span>`);
+    else if (S.mode === 'peek' && S.peek && S.peek.kind === 'email') { S.peek.items = S.peek.items.concat(list); setMode('peek', { auto: 4000 }); log('email.arrived', `<span class="act">${esc(names)} → merged into the open peek</span>`); }
+    else if (S.mode === 'collapsed') { S.peek = { kind: 'email', items: list.slice() }; setMode('peek', { auto: 4000 }); log('email.arrived', `<span class="act">${list.length > 1 ? list.length + ' emails → one summary peek 4 s' : esc(names) + ' → peek 4 s'}</span>`); }
+    else log('email.arrived', `<span class="skip">${esc(names)}: island is busy, peek dropped, Email tab gets a dot</span>`);
+    emUpdate();
+  }
+  function emCenter(ico, title, text, btn, warn) {
+    return `<div class="mail-center"><div class="mail-ico ${warn ? 'warn' : ''}" aria-hidden="true">${ico}</div><b>${title}</b><p>${text}</p>${btn || ''}</div>`;
+  }
+  function renderEmail() {
+    const E = S.email, el = $('#pEmail'), P = E.provider;
+    if (E.st === 'off') { el.innerHTML = emCenter(EM_ICO, 'Connect your email', 'See your newest unread mail here. shima reads sender, subject and time only, never the message, and cannot send, archive or change anything.', `<button class="mbtn" data-em="connect">Connect ${P}</button>`); return; }
+    if (E.st === 'connecting') { el.innerHTML = emCenter(EM_ICO, 'Finish signing in', `Complete the ${P} sign-in in your browser, then come back here.`, '<button class="mbtn ghost" data-em="cancel">Cancel</button>'); return; }
+    if (E.st === 'reauth') { el.innerHTML = emCenter(EM_ICO, `Sign in to ${P} again`, `${P} stopped accepting the saved sign-in, so your mail is hidden until you reconnect. Nothing was lost.`, '<button class="mbtn" data-em="reconnect">Sign in again</button>', true); return; }
+    const loading = E.st === 'loading', ok = E.net;
+    const st = loading ? 'Checking…' : ok ? 'Updated ' + E.stamp : 'Offline';
+    const head = `<div class="mail-head"><b>Inbox</b><span>${loading ? '' : E.total + ' unread'}</span><span class="sp"></span><span class="st ${!ok && !loading ? 'warn' : ''}" ${loading ? 'role="status"' : ''}>${st}</span>
+      <button class="mail-open" data-em="open" aria-label="Open ${P} in your browser">Open ${P}${EM_OUT}</button></div>`;
+    let body;
+    if (loading) body = '<div class="mail-list" aria-busy="true" aria-label="Loading mail">' + Array.from({ length: 6 }, (_, i) => `<div class="mail-skel"><i></i><i style="width:${70 + (i * 17) % 60}px"></i><i style="width:${40 + (i * 29) % 45}%"></i><i></i></div>`).join('') + '</div>';
+    else if (!E.total) body = emCenter(EM_ICO, 'Inbox zero', 'No unread mail.', '');
+    else {
+      const CAP = ok ? 6 : 5, shown = E.items.slice(0, CAP), more = E.total - shown.length;
+      body = (ok ? '' : `<div class="mail-bar" role="status"><i></i>Offline. Showing mail from ${E.stamp}.</div>`) +
+        `<div class="mail-list" role="group" aria-label="Unread mail">` + shown.map((m, i) => `<button class="mrow ${m.n ? 'new' : ''}" data-em="msg" data-i="${i}" aria-label="${m.n ? 'New. ' : ''}From ${esc(m.f)}. ${esc(m.s)}. ${esc(m.t)}. Opens in ${P}.">
+          <span class="av" style="background:${emCol(m.f)}" aria-hidden="true">${esc(m.f[0])}</span><span class="who">${esc(m.f)}</span><span class="sub">${esc(m.s)}</span><time>${esc(m.t)}</time></button>`).join('') +
+        (more > 0 ? `<div class="mail-more">+${more} more unread · <button data-em="open">Open ${P}</button></div>` : '') + '</div>';
+    }
+    el.innerHTML = `<div class="mail ${ok ? '' : 'stale'}">${head}<div style="min-height:0">${body}</div></div>`;
+  }
+  function emAction(a, i) {
+    const E = S.email, P = E.provider;
+    if (a === 'connect') { setMode('expanded', { tab: 'email', pinned: S.pinned }); emConnect(); }
+    else if (a === 'cancel') { clearTimeout(T.em); E.st = 'off'; emUpdate(); }
+    else if (a === 'reconnect') { clearTimeout(T.em); E.st = 'connecting'; emUpdate(); T.em = setTimeout(() => { E.st = 'loading'; emUpdate(); T.em = setTimeout(() => { emLoaded(E.total || 12, EM_POOL); log('email.reconnected', '<span class="skip">mail from the gap is not announced</span>'); }, 1200); }, 1500); }
+    else if (a === 'open') toast(`Opens ${P} in your browser`);
+    else if (a === 'msg') { toast(`Opens this message in ${P}`); log('email.open', `<span class="act">${esc(E.items[i].s)}</span>`); }
+    else if (a === 'disconnect') { clearTimeout(T.em); Object.assign(E, { st: 'off', items: [], total: 0, fresh: 0, net: true }); S.mode === 'peek' && S.peek && S.peek.kind === 'email' && collapse(); emUpdate(); toast(`${P} disconnected. Cached mail removed`); log('email.disconnected', '<span class="skip">token revoked, cache cleared</span>'); }
+  }
+  $('#pEmail').addEventListener('click', e => { const b = e.target.closest('[data-em]'); if (b) emAction(b.dataset.em, +b.dataset.i); });
 
   /* ---------- Home tab: the shelf ---------- */
   // Boxes are authored in the real 440 x 200 pt island (header strip 0..32) and mapped onto the 792 x 330 mockup island.
@@ -1224,7 +1431,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     $('#sessPick').innerHTML = S.sessions.map(s => `<label><input type="radio" name="sess" id="pick-${s.id}" value="${s.id}" ${S.target === s.id ? 'checked' : ''}><span>${esc(s.cwd)}</span></label>`).join('');
   }
 
-  function renderAll() { renderIsland(); renderHome(); renderVeil(); renderMusic(); renderCamera(); renderCalendar(); renderClaude(); renderRules(); renderTerm(); renderDesk(); renderStates(); renderSessPick(); }
+  function renderAll() { renderIsland(); renderHome(); renderVeil(); renderMusic(); renderCamera(); renderCalendar(); renderEmail(); renderClaude(); renderRules(); renderTerm(); renderDesk(); renderStates(); renderSessPick(); }
 
   /* ---------- sound ---------- */
   let ac;
@@ -1319,6 +1526,21 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
       S.peek = { kind: 'device', dev: d };
       setMode('peek', { auto: 3000 });
       log('device.connected', `<span class="act">${esc(d.name)} → peek 3 s</span>`);
+    } else if (kind.startsWith('email.')) {
+      const E = S.email, a = kind.slice(6);
+      clearTimeout(T.em);
+      if (a === 'connect') { Object.assign(E, { st: 'off', items: [], total: 0, fresh: 0, net: true }); setMode('expanded', { tab: 'email', pinned: true }); emConnect(); return; }
+      if (a === 'arrive' || a === 'burst') {
+        if (E.st !== 'ready') { log('email.arrived', '<span class="skip">no connected account</span>'); return; }
+        if (!E.net) { log('email.arrived', '<span class="skip">offline: nothing is checked</span>'); return; }
+        const k = a === 'burst' ? 3 : 1, list = Array.from({ length: k }, (_, i) => EM_NEW[(E.n + i) % 3]); E.n += k; emArrive(list); return;
+      }
+      if (a === 'disconnect') { emAction('disconnect'); return; }
+      if (a === 'offline') { E.net = !E.net; if (E.st === 'off' || E.st === 'connecting') { E.st = 'ready'; E.items = EM_POOL.map(emMk); E.total = 12; } E.stamp = E.net ? '9:41 AM' : '9:12 AM'; $('#mailOffBtn').textContent = E.net ? 'Go offline' : 'Come back online'; log(E.net ? 'email.online' : 'email.offline', `<span class="skip">${E.net ? 'checking again, no old mail announced' : 'keeping the last list, marked stale'}</span>`); }
+      else if (a === 'revoke') { if (E.st === 'off') { E.items = EM_POOL.map(emMk); E.total = 12; } E.st = 'reauth'; log('email.reauth', '<span class="skip">sign-in rejected: mail hidden, tab marked</span>'); }
+      else if (a === 'loading') { E.st = 'loading'; }
+      else { if (E.st !== 'ready') E.st = 'ready'; E.net = true; if (a === 'empty') { E.items = []; E.total = 0; } else { E.items = EM_POOL.map(emMk); E.total = 24; } }
+      setMode('expanded', { tab: 'email', pinned: true }); emUpdate();
     } else if (kind === 'cal.denied') {
       S.cal.denied = !S.cal.denied;
       $('#calDenyBtn').textContent = S.cal.denied ? 'Allow access' : 'Deny access';
@@ -1376,6 +1598,8 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   island.addEventListener('click', e => {
     if (S.mode !== 'expanded') { clearTimeout(T.enter); setMode('expanded', { pinned: S.pinned }); return; }
     if (S.veil && e.target.closest('#veil')) { setVeil(false); return; }
+    if (e.target.closest('[data-more]')) { e.stopPropagation(); S.more = !S.more; renderMore(); return; }
+    if (S.more && !e.target.closest('#morePop')) { S.more = false; renderMore(); }
     const act = e.target.closest('[data-act]');
     if (act && act.dataset.act === 'settings') { openSettings(); return; }
     const cam = e.target.closest('[data-cam]');
@@ -1425,6 +1649,19 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     e.preventDefault(); clearTimeout(T.dragLeave);
     if (!S.veil) setVeil(true, false);
   });
+  let wheelAcc = 0, wheelLock = 0;
+  island.addEventListener('wheel', e => {
+    if (S.mode !== 'expanded' || S.veil || S.sheet) return;
+    e.preventDefault();
+    const t = now(); if (t < wheelLock) return;
+    wheelAcc += e.deltaY; clearTimeout(T.wheel); T.wheel = setTimeout(() => { wheelAcc = 0; }, 160);
+    if (Math.abs(wheelAcc) < 40) return;
+    const ord = sections(), i = ord.indexOf(S.tab) + (wheelAcc > 0 ? 1 : -1); wheelAcc = 0;
+    if (i < 0 || i >= ord.length) return;
+    wheelLock = t + 420; S.tab = ord[i];
+    if (S.tab === 'calendar') { resetCal(); renderCalendar(); }
+    renderTabs(); renderStates();
+  }, { passive: false });
   island.addEventListener('dragover', e => {
     if (!hasDrop(e)) return;
     e.preventDefault(); clearTimeout(T.dragLeave);
@@ -1496,7 +1733,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   $('#soundOn').addEventListener('change', e => { S.sound = e.target.checked; });
 
   /* ---------- keyboard ---------- */
-  const tabsNow = () => ['home', 'music', 'camera', 'calendar'].concat(S.dev ? ['claude'] : [], ['rules']);
+  const tabsNow = () => ['home', 'music', 'camera', 'calendar', 'email'].concat(S.dev ? ['claude'] : [], ['rules']);
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.matches('input[type="text"], textarea')) return;
@@ -1521,6 +1758,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   const SI = {
     general: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
     music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    email: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/>',
     camera: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     tray: '<path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z"/>',
     look: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor"/>',
@@ -1560,6 +1798,24 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
         { t: 'Animation', seg: ['Animated', 'Only when open', 'Off'], v: 0, d: 'Animated uses a little CPU while a track plays.' }
       ]]
     ]],
+    get email() {
+      const E = S.email, P = E.provider, on = E.st === 'ready' || E.st === 'loading';
+      const who = `<span class="set-id"><i aria-hidden="true">${E.acct[0].toUpperCase()}</i><span>${E.acct}<small>${P} · ${E.st === 'reauth' ? '<span class="warn-t">Sign in again to keep checking</span>' : 'Connected'}</small></span></span>`;
+      const acct = E.st === 'off' ? [{ t: 'Email account', d: 'Connect one account. shima reads sender, subject and time of unread mail only: never message bodies, and it cannot send, archive or change mail.', btn: `Connect ${P}` }]
+        : E.st === 'connecting' ? [{ t: P, d: 'Waiting for you to finish signing in in your browser.', btn: 'Cancel' }]
+        : E.st === 'reauth' ? [{ t: who, btn: 'Sign in again' }, { t: 'Remove this account', d: 'Signs out and deletes the mail list kept on this Mac.', btn: 'Disconnect', danger: true }]
+        : [{ t: who, btn: 'Disconnect', danger: true }];
+      return ['Email', [
+        ['Account', acct],
+        ['New mail', [
+          { t: 'Email pop-ups', d: 'A short banner under the notch when new mail arrives. Several at once become one summary. Not shown while the island is open or busy.', k: 'empop', v: E.pop, off: !on },
+          { t: 'Hide sender and subject in pop-ups', d: 'Pop-ups only say “New email”. Useful when sharing your screen.', k: 'emhide', v: E.hide, off: !on }
+        ]],
+        ['Checking', [
+          { t: 'Check for new mail', d: 'Only while your Mac is awake. Mail already unread when you connect is never announced.', tx: 'About every minute' }
+        ]]
+      ]];
+    },
     camera: ['Camera', [
       ['Preview', [
         { t: 'Default camera', sel: ['FaceTime HD Camera', 'Studio Display Camera'] },
@@ -1608,11 +1864,15 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
   };
   const SETSTATE = { page: 'general' };
   function renderSettings() {
-    const order = ['general', 'music', 'camera', 'tray', 'look', 'rules', 'dev', 'about'];
+    const order = ['general', 'music', 'email', 'camera', 'tray', 'look', 'rules', 'dev', 'about'];
     $('#setSide').innerHTML = `<div class="lights"><i data-set-close></i><i></i><i></i></div>
       <div class="set-app"><b></b>shima</div>` +
       order.map(k => `<button class="set-nav" data-set-page="${k}" aria-current="${SETSTATE.page === k}" ${k === 'dev' ? '' : ''}><svg viewBox="0 0 24 24">${SI[k]}</svg>${SET[k][0]}</button>`).join('');
-    const [title, groups] = SET[SETSTATE.page];
+    let [title, groups] = SET[SETSTATE.page];
+    if (SETSTATE.page === 'general') {
+      const full = S.pins.length >= PIN_MAX;
+      groups = groups.concat([['Island bar', Object.keys(SECT_LABEL).map((k, i) => ({ t: SECT_LABEL[k], k: 'pin-' + k, v: S.pins.includes(k), off: full && !S.pins.includes(k), d: i ? '' : `Up to ${PIN_MAX} sections get an icon in the bar. Every section is still one click away under the dots, and you can scroll between them.` }))]]);
+    }
     $('#setMain').innerHTML = groups.map(([g, rows]) => `<h4>${g}</h4><div class="set-group">` + rows.map((r, i) => {
       let ctl = '';
       if (r.k) ctl = `<button class="tg ${r.k === 'dev' ? (S.dev ? 'on' : '') : (r.v ? 'on' : '')}" role="switch" data-tg="${r.k}" ${r.off ? 'disabled style="opacity:.4"' : ''}></button>`;
@@ -1635,9 +1895,14 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     if (tg && !tg.disabled) {
       tg.classList.toggle('on');
       if (tg.dataset.tg === 'devpop') S.devPop = tg.classList.contains('on');
+      if (tg.dataset.tg.startsWith('pin-')) { const k = tg.dataset.tg.slice(4); S.pins = Object.keys(SECT_LABEL).filter(x => x === k ? tg.classList.contains('on') : S.pins.includes(x)); renderSettings(); renderTabs(); renderStates(); return; }
+      if (tg.dataset.tg === 'empop') S.email.pop = tg.classList.contains('on');
+      if (tg.dataset.tg === 'emhide') { S.email.hide = tg.classList.contains('on'); renderPeek(); }
       if (tg.dataset.tg === 'dev') { $('#devOn').checked = tg.classList.contains('on'); $('#devOn').dispatchEvent(new Event('change')); }
       return;
     }
+    const sb = e.target.closest('[data-sbt]');
+    if (sb) { const m = { 'Connect Gmail': 'connect', 'Cancel': 'cancel', 'Sign in again': 'reconnect', 'Disconnect': 'disconnect' }[sb.dataset.sbt]; if (m) emAction(m); return; }
     const seg = e.target.closest('.seg button'); if (seg) { seg.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg)); return; }
     const sw = e.target.closest('.swatches i'); if (sw) { sw.parentElement.querySelectorAll('i').forEach(b => b.classList.toggle('on', b === sw)); return; }
   });

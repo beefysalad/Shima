@@ -21,11 +21,12 @@ public enum SettingsLayout {
 }
 
 public enum SettingsPage: String, CaseIterable, Sendable {
-    case general = "General", music = "Music", updates = "Updates", about = "About"
+    case general = "General", music = "Music", email = "Email", updates = "Updates", about = "About"
     public var symbol: String {
         switch self {
         case .general: "slider.horizontal.3"
         case .music: "music.note"
+        case .email: "envelope"
         case .updates: "arrow.down.circle"
         case .about: "info.circle"
         }
@@ -34,6 +35,7 @@ public enum SettingsPage: String, CaseIterable, Sendable {
         switch self {
         case .general: "Make shima feel at home on your Mac."
         case .music: "Your music, connected to the notch."
+        case .email: "Your inbox, at a glance."
         case .updates: "The latest improvements, in one place."
         case .about: "A small, local companion for your Mac."
         }

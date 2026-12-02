@@ -37,7 +37,7 @@ import Testing
         #expect(NowPlayingLayout.miniArtwork.width <= IslandLayout.liveWingWidth && NowPlayingLayout.miniArtwork.height <= 32)
     }
     @Test func homeIsFirstTab() {
-        #expect(IslandTab.allCases == [.home, .music, .camera, .calendar])
+        #expect(IslandTab.allCases == [.home, .music, .camera, .calendar, .email])
         #expect(NowPlayingLayout.tabRect(.home) == CGRect(x: 12, y: 5, width: 22, height: 22))
     }
     @MainActor @Test func defaultTabIsMusicAndCollapseSnapsToMusic() {
@@ -50,7 +50,7 @@ import Testing
     }
     @Test func tabIconsAreOnA24PitchInsideTheStripWithoutOverlap() {
         let icons = IslandTab.allCases.map(NowPlayingLayout.tabRect)
-        #expect(icons.map(\.minX) == [12, 36, 60, 84])
+        #expect(icons.map(\.minX) == [12, 36, 60, 84, 108])
         #expect(icons.allSatisfy { $0.width == 22 && $0.height == 22 && $0.minY == 5 })
         for (a, b) in zip(icons, icons.dropFirst()) { #expect(a.maxX <= b.minX) }
         for r in icons { #expect(!r.intersects(NowPlayingLayout.artwork)) }

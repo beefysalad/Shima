@@ -4,6 +4,7 @@ import Observation
 @Observable @MainActor public final class AppState {
     public var mode: IslandMode = .collapsed {
         didSet {
+            if mode != .expanded { moreOpen = false }
             if mode == .collapsed && selectedTab != .music {
                 // Reopening by hover must return to Music.
                 // The selectedTab observer delivers the single collapsed context.
@@ -14,7 +15,29 @@ import Observation
         }
     }
     public var selectedTab: IslandTab = .music {
-        didSet { notifyTabContextObservers() }
+        didSet {
+            if oldValue != selectedTab {
+                tabDirection = IslandSections.direction(from: oldValue, to: selectedTab)
+                moreOpen = false
+            }
+            notifyTabContextObservers()
+        }
+    }
+    /// Sections that get an icon in the header strip (Settings: Island bar). The open section is always shown too.
+    public var pinnedTabs: [IslandTab] = IslandSections.defaultPins
+    /// +1 when the last tab change moved to a later section (the new content slides up from below), -1 otherwise.
+    public private(set) var tabDirection = 1
+    /// The all-sections grid under the header's dots button is open.
+    public var moreOpen = false
+
+    /// Scroll or click to a section. Callers wrap this in `withAnimation` for the slide.
+    public func select(_ tab: IslandTab) { selectedTab = tab }
+    /// One scroll step (+1 next, -1 previous). No wrap-around.
+    @discardableResult
+    public func step(_ delta: Int) -> Bool {
+        guard let next = IslandSections.neighbor(of: selectedTab, step: delta) else { return false }
+        selectedTab = next
+        return true
     }
 
     @ObservationIgnored private var tabContextObservers: [(id: UUID, handler: @MainActor (IslandMode, IslandTab) -> Void)] = []
@@ -57,6 +80,9 @@ import Observation
     /// Applied by `SettingsModel` at launch and when changed in the Settings window.
     public var equalizerMode: EqualizerMode = .animated
     public var devicePopupsEnabled = true
+    public var emailHasNewMail = false
+    public var emailNeedsSignIn = false
+    public var emailUnreadCount = 0
     public var peek: PeekItem?
     /// A droppable drag is over the island (the hover machine's `.dragHovering` phase): the veil shows.
     public var dragHovering = false

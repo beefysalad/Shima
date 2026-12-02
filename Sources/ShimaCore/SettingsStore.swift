@@ -44,6 +44,7 @@ import Foundation
     public static let suiteName = "local.shima"
     public static let equalizerModeKey = "equalizerMode"
     public static let devicePopupsKey = "devicePopups"
+    public static let pinnedTabsKey = "pinnedTabs"
 
     private let storage: PreferenceStorage
 
@@ -60,6 +61,16 @@ import Foundation
     public func setEqualizerMode(_ mode: EqualizerMode) {
         guard storage.string(forKey: Self.equalizerModeKey) != mode.rawValue else { return }
         storage.setString(mode.rawValue, forKey: Self.equalizerModeKey)
+    }
+
+    public var pinnedTabs: [IslandTab] {
+        IslandSections.decode(storage.string(forKey: Self.pinnedTabsKey))
+    }
+
+    public func setPinnedTabs(_ tabs: [IslandTab]) {
+        let value = IslandSections.encode(tabs)
+        guard storage.string(forKey: Self.pinnedTabsKey) != value else { return }
+        storage.setString(value, forKey: Self.pinnedTabsKey)
     }
 
     public var devicePopups: Bool {

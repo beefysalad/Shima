@@ -41,6 +41,21 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
+# Desktop OAuth client configuration is supplied by the release builder, never hard-coded.
+# Desktop client secrets are public-client configuration, not a security boundary.
+python3 - "$APP/Contents/Info.plist" <<'PYCONFIG'
+import os, plistlib, sys
+path = sys.argv[1]
+with open(path, 'rb') as f:
+    info = plistlib.load(f)
+for env, key in [('SHIMA_GOOGLE_CLIENT_ID', 'ShimaGoogleClientID'),
+                 ('SHIMA_GOOGLE_CLIENT_SECRET', 'ShimaGoogleClientSecret')]:
+    if os.environ.get(env):
+        info[key] = os.environ[env]
+with open(path, 'wb') as f:
+    plistlib.dump(info, f)
+PYCONFIG
+
 codesign --force --timestamp=none -s "$SIGN_ID" "$APP/Contents/MacOS/ShimaUpdater"
 codesign --force --timestamp=none -s "$SIGN_ID" "$APP/Contents/MacOS/shimactl"
 codesign --force --timestamp=none -s "$SIGN_ID" "$APP"

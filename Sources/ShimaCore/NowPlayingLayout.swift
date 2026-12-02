@@ -20,14 +20,37 @@ public enum NowPlayingLayout {
 
     /// Header tab icons, upper left of the open island in the menu-bar-height strip left of the notch
     /// (the notch occupies x 130.5..309.5 of the 440 pt island): one icon per tab in `IslandTab.allCases`
-    /// order (Home, Music, Camera, Calendar). 22 x 22 pt hit areas on a 24 pt pitch starting at x 12 with a 14 pt
-    /// outlined glyph, matching mockup/index.html. The last icon ends at x 106, clear of the notch.
+    /// order (Home, Music, Camera, Calendar, Email). 22 x 22 pt hit areas on a 24 pt pitch starting at x 12 with a 14 pt
+    /// outlined glyph, matching mockup/index.html. The last icon ends at x 130, clear of the notch.
     public static let headerPitch: CGFloat = 24
     public static let tabIcon = CGRect(x: 12, y: 5, width: 22, height: 22)
 
     public static func tabRect(_ tab: IslandTab) -> CGRect {
         let index = IslandTab.allCases.firstIndex(of: tab) ?? 0
         return tabIcon.offsetBy(dx: CGFloat(index) * headerPitch, dy: 0)
+    }
+
+    /// Icon `slot` (0...4) of the header strip, left to right. Five slots fit left of the notch; the strip shows the pinned
+    /// sections plus the open one (`IslandSections.visible`).
+    public static func tabRect(slot: Int) -> CGRect { tabIcon.offsetBy(dx: CGFloat(slot) * headerPitch, dy: 0) }
+
+    /// All-sections button (three dots): right wing, one pitch left of the gear, clear of the equalizer (ends about x 367).
+    public static var moreButton: CGRect { settingsButton.offsetBy(dx: -headerPitch, dy: 0) }
+
+    /// The all-sections grid under the dots button: 3 columns of 62 pt cells, right-aligned to the dots button.
+    public static let moreGridWidth: CGFloat = 208
+    public static let moreCell = CGSize(width: 64, height: 56)
+    public static func moreGrid(count: Int) -> CGRect {
+        let rows = max(1, (count + 2) / 3)
+        let h = CGFloat(rows) * moreCell.height + 16
+        return CGRect(x: moreButton.maxX - moreGridWidth, y: 34, width: moreGridWidth, height: h)
+    }
+
+    /// Cell `index` (section order) inside the grid from `moreGrid(count:)`: 8 pt padding, 3 columns.
+    public static func moreCellRect(index: Int, count: Int) -> CGRect {
+        let grid = moreGrid(count: count)
+        return CGRect(x: grid.minX + 8 + CGFloat(index % 3) * moreCell.width, y: grid.minY + 8 + CGFloat(index / 3) * moreCell.height,
+                      width: moreCell.width, height: moreCell.height)
     }
 
     /// Settings gear: right wing of the expanded header only (the left strip holds the tabs).

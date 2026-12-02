@@ -17,6 +17,19 @@ struct PeekContent: View {
             if let item = state.peek {
                 switch item {
                 case .device(let device): deviceBanner(device)
+                case .email(let email):
+                    HStack(spacing: 10) {
+                        Image(systemName: "envelope").font(.system(size: 18)).foregroundStyle(.blue)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(email.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+                            Text(email.subtitle).font(.system(size: 11.5)).foregroundStyle(ink2)
+                        }.lineLimit(1).truncationMode(.tail)
+                    }
+                    .padding(.horizontal, 22)
+                    .frame(width: IslandLayout.peek.width, height: IslandLayout.peek.height - 32)
+                    .offset(y: 31)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(email.title). \(email.subtitle). Hover to open Email.")
                 }
             }
         }

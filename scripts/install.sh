@@ -3,6 +3,9 @@
 # Usage: [SHIMA_SIGN_ID="Apple Development: ..."] scripts/install.sh [--open]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Resolve the same persistent identity as bundle.sh before checking the installed app.
+SHIMA_SIGN_ID="${SHIMA_SIGN_ID:-$(git config --local --get shima.signingIdentity || true)}"
+if [[ -n "$SHIMA_SIGN_ID" ]]; then export SHIMA_SIGN_ID; fi
 REPO="$PWD"
 DEST="/Applications/Shima.app"
 OPEN=0

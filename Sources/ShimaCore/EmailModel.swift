@@ -22,10 +22,12 @@ public struct EmailMessage: Equatable, Identifiable, Sendable {
 public struct EmailSnapshot: Sendable {
     public let messages: [EmailMessage]
     public let unreadCount: Int
+    public let messageCount: Int
     public let cursor: String
     public let arrivals: [EmailMessage]
-    public init(messages: [EmailMessage], unreadCount: Int, cursor: String, arrivals: [EmailMessage] = []) {
+    public init(messages: [EmailMessage], unreadCount: Int, cursor: String, arrivals: [EmailMessage] = [], messageCount: Int? = nil) {
         self.messages = messages; self.unreadCount = unreadCount; self.cursor = cursor; self.arrivals = arrivals
+        self.messageCount = messageCount ?? messages.count
     }
 }
 
@@ -60,6 +62,7 @@ public enum EmailStatus: Equatable, Sendable { case disconnected, connecting, lo
     public private(set) var status: EmailStatus = .disconnected
     public private(set) var messages: [EmailMessage] = []
     public private(set) var unreadCount = 0
+    public private(set) var messageCount = 0
     public private(set) var updatedAt: Date?
     public private(set) var errorMessage: String?
     public private(set) var hasNewMail = false
@@ -151,7 +154,7 @@ public enum EmailStatus: Equatable, Sendable { case disconnected, connecting, lo
                 // Bound memory. History's cursor provides the primary deduplication guarantee.
                 if seen.count > 2000 { seen = Set(messages.map(\.id)) }
                 seen.formUnion(result.arrivals.map(\.id)); seen.formUnion(result.messages.map(\.id))
-                messages = result.messages; unreadCount = result.unreadCount; updatedAt = Date()
+                messages = result.messages; unreadCount = result.unreadCount; messageCount = result.messageCount; updatedAt = Date()
                 status = .ready; errorMessage = nil; failures = 0; retryDelay = .seconds(60)
                 if !arrivals.isEmpty {
                     if !visible { hasNewMail = true }
@@ -176,7 +179,7 @@ public enum EmailStatus: Equatable, Sendable { case disconnected, connecting, lo
     public func shutdown() { invalidate(); onChange = nil; onArrivals = nil }
     private func invalidate() { generation += 1; task?.cancel(); task = nil; client.cancelConnection() }
     private func clearMail() {
-        messages = []; unreadCount = 0; cursor = nil; seen = []; updatedAt = nil; hasNewMail = false
+        messages = []; unreadCount = 0; messageCount = 0; cursor = nil; seen = []; updatedAt = nil; hasNewMail = false
     }
 }
 

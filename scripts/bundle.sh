@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Build release binaries and assemble an ad-hoc-signed dist/Shima.app. No Xcode needed.
+# Build release binaries and assemble signed dist/Shima.app. No Xcode project needed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-SIGN_ID="${SHIMA_SIGN_ID:--}"
+# Keep local rebuilds on one identity so macOS can retain privacy permissions.
+# The per-checkout setting stays in .git/config, never in the shared source.
+SIGN_ID="${SHIMA_SIGN_ID:-$(git config --local --get shima.signingIdentity || true)}"
+SIGN_ID="${SIGN_ID:--}"
 
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)"

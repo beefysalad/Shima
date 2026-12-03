@@ -92,7 +92,7 @@ import ShimaCore
             }
         }
         let list: MessageList = try await get("messages", query: [
-            URLQueryItem(name: "labelIds", value: "INBOX"), URLQueryItem(name: "labelIds", value: "UNREAD"),
+            URLQueryItem(name: "labelIds", value: "INBOX"),
             URLQueryItem(name: "maxResults", value: "20")])
         var records: [String: MessageRecord] = [:]
         // A bounded recent list is intentional; the rest opens in the provider's inbox.
@@ -105,13 +105,13 @@ import ShimaCore
         for id in additions.sorted() {
             let record: MessageRecord?
             if let cached = records[id] { record = cached } else { record = try await message(id) }
-            if let record, record.isUnreadInbox { arrivals.append(record.email(address: profile.emailAddress)) }
+            if let record, record.isInbox { arrivals.append(record.email(address: profile.emailAddress)) }
         }
         let label: Label = try await get("labels/INBOX")
         cachedMessages = records
-        let messages = records.values.filter(\.isUnreadInbox).map { $0.email(address: profile.emailAddress) }.sorted { $0.received > $1.received }
+        let messages = records.values.filter(\.isInbox).map { $0.email(address: profile.emailAddress) }.sorted { $0.received > $1.received }
         return EmailSnapshot(messages: messages, unreadCount: label.messagesUnread ?? messages.count, cursor: nextCursor,
-                             arrivals: arrivals.sorted { $0.received > $1.received })
+                             arrivals: arrivals.sorted { $0.received > $1.received }, messageCount: label.messagesTotal ?? messages.count)
     }
 
     private func message(_ id: String) async throws -> MessageRecord? {
@@ -188,7 +188,7 @@ import ShimaCore
     private struct Profile: Decodable { let emailAddress: String; let historyId: String }
     private struct MessageID: Decodable { let id: String }
     private struct MessageList: Decodable { let messages: [MessageID]? }
-    private struct Label: Decodable { let messagesUnread: Int? }
+    private struct Label: Decodable { let messagesUnread: Int?; let messagesTotal: Int? }
     private struct HistoryPage: Decodable {
         struct Record: Decodable { struct Added: Decodable { let message: MessageID }; let messagesAdded: [Added]? }
         let history: [Record]?; let historyId: String; let nextPageToken: String?
@@ -196,7 +196,7 @@ import ShimaCore
     struct MessageRecord: Decodable {
         struct Payload: Decodable { struct Header: Decodable { let name: String; let value: String }; let headers: [Header]? }
         let id: String; let threadId: String; let labelIds: [String]?; let internalDate: String; let payload: Payload?
-        var isUnreadInbox: Bool { (labelIds ?? []).contains("INBOX") && (labelIds ?? []).contains("UNREAD") }
+        var isInbox: Bool { (labelIds ?? []).contains("INBOX") }
         func email(address: String) -> EmailMessage {
             let from = payload?.headers?.first { $0.name.lowercased() == "from" }?.value ?? "Unknown sender"
             let sender = from.components(separatedBy: "<")[0].trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "\"")))

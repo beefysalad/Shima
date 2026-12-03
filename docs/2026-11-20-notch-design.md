@@ -243,15 +243,15 @@ Written after the M0 build and revised after an independent review (an Opus pass
 - **Signing [Review]:** `scripts/bundle.sh` takes `SHIMA_SIGN_ID` and falls back to ad-hoc; hardened runtime stays off, so no `apple-events` entitlement is needed; `NSAppleEventsUsageDescription` goes in Info.plist; the first signing shows a "codesign wants to access key" prompt; the identity expires yearly and Automation must then be re-granted; the app is unsandboxed, so no network entitlement. The ad-hoc requirement is `cdhash`-based and changes with every rebuild, so the grant would not survive without this.
 
 ### 8.5 Verified and unverified
-- **[Verified]** Spotify 1.3.10 is installed on the dev Mac; its sdef (read without launching it) exposes current track name, artist, album, duration, artwork url, id, player state, player position (read/write), and play, pause, playpause, next track, previous track. There is **no queue**, so the mockup's "next three tracks" is out.
+- **[Verified]** Spotify 1.3.10 is installed on the dev Mac; its sdef (read without launching it) exposes current track name, artist, album, duration, artwork url, id, player state, player position (read/write), and play, pause, playpause, next track, previous track. There is **no local queue API**; Up Next uses optional Web API OAuth instead.
 - **[Verified by the reviewer]** Core Animation versus SwiftUI CPU numbers above; an Apple Event to a dead pid returns -600 and launches nothing; the login keychain has two valid Apple Development identities.
 - **[Unverified, first-spike items in the M1 plan]:** the payload and rate of `com.spotify.client.PlaybackStateChanged`; whether seeks post it; `acceptsFirstMouse` and button behavior in the non-key panel; the Automation prompt and persistence with the chosen identity; whether a frozen Core Animation layer costs nothing; the artwork URL form; and **a live-frame change during hover**. The live-frame spike toggles live while the pointer is on the notch, while dwelling, mid-expand, and mid-collapse with a re-entry, and checks the log for exactly one frame change per transition and no `collapsing` loops. Last-resort fallback if it flickers: a constant-width idle frame (notch plus wings, transparent when not live) with only the hot rect changing, which would break M0 criterion 1 and depends on click-through over menu items.
 
 ### 8.6 Verification
 Automated: reducer and fake-client tests, layout tests (live frame, hot rects), `.idleGeometryChanged` tests, and fake-mode scripts for hover, alignment and the CPU A/B. Needs the user: the Automation prompt, the payload spike, the controls, and criterion 1, using a muted Private Session.
 
-### 8.7 Out of scope for M1
-Peek (M4), seeking, volume, a queue, colour extraction from artwork, Apple Music, any account or Web API use, a menu reachable from the island (the status icon is still hidden on a full menu bar), and Launch at login (retry later with the app in `/Applications`, which needs the user's OK).
+### 8.7 Follow-up scope
+Peek (M4), volume, colour extraction from artwork, Apple Music, a menu reachable from the island (the status icon is still hidden on a full menu bar), and Launch at login (retry later with the app in `/Applications`, which needs the user's OK). Seeking uses Spotify's writable local player position. Up Next is an optional Web API integration described in `docs/integrations/spotify-queue.md`.
 
 ### 8.8 Left to the builder
 Exact view layout and animation curves, the shape of the fake client, file organization within 6.1, and how the live-frame change is made flicker-free within the machine described above.

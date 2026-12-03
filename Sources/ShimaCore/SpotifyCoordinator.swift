@@ -91,4 +91,9 @@ import Foundation
         guard model.availability == .running else { return }
         client.send(command)
     }
+
+    public func seek(to position: TimeInterval) {
+        guard model.availability == .running, position.isFinite else { return }
+        client.seek(to: max(0, position))
+    }
 }

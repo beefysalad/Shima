@@ -28,6 +28,7 @@ struct IslandView: View {
     let debug: Bool
     let hitOpacity: Double
     let onCommand: @MainActor (SpotifyCommand) -> Void
+    var onSeek: @MainActor (TimeInterval) -> Void = { _ in }
     let onSettings: @MainActor () -> Void
     var camera: CameraService? = nil
     var calendar: CalendarCoordinator? = nil
@@ -65,7 +66,7 @@ struct IslandView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .top) {
-            NowPlayingView(state: state, media: media, onCommand: onCommand)
+            NowPlayingView(state: state, media: media, onCommand: onCommand, onSeek: onSeek)
                 .offset(y: musicOffset)
                 .opacity(state.mode == .expanded && state.selectedTab == .music ? 1 : 0)
                 .allowsHitTesting(state.mode == .expanded && state.selectedTab == .music)

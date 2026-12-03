@@ -25,6 +25,7 @@ final class IslandPanelController {
     var focus: FocusService?
     var shelfService: ShelfService?
     var onCommand: (@MainActor (SpotifyCommand) -> Void)?
+    var onSeek: (@MainActor (TimeInterval) -> Void)?
     var onSettings: (@MainActor () -> Void)?
     var onIslandOpened: (@MainActor () -> Void)?
     private var hover: HoverController!
@@ -41,7 +42,7 @@ final class IslandPanelController {
     init() {
         hostingView = ClickHostingView(rootView: IslandView(
             state: state, media: media, notch: .zero, hasNotch: false,
-            debug: Self.debug, hitOpacity: Self.hitOpacity, onCommand: { _ in }, onSettings: {}))
+            debug: Self.debug, hitOpacity: Self.hitOpacity, onCommand: { _ in }, onSeek: { _ in }, onSettings: {}))
         hostingView.frame = trackingView.bounds
         hostingView.autoresizingMask = [.width, .height]
         trackingView.addSubview(hostingView)
@@ -130,6 +131,7 @@ final class IslandPanelController {
             state: state, media: media, notch: notch, hasNotch: hasNotch,
             debug: Self.debug, hitOpacity: Self.hitOpacity,
             onCommand: { [weak self] in self?.handle($0) },
+            onSeek: { [weak self] in self?.onSeek?($0) },
             onSettings: { [weak self] in self?.openSettings() }, camera: camera, calendar: calendar?.coordinator, email: email, focus: focus,
             shelf: shelfService?.store, shelfService: shelfService,
             onShelfDragStarted: { [weak self] in self?.shelfDragOutStarted() })

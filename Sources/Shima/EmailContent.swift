@@ -42,7 +42,7 @@ struct EmailContent: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Text("Inbox").font(.system(size: 12, weight: .semibold))
-                Text("\(model.unreadCount) unread").foregroundStyle(.white.opacity(0.65))
+                Text("\(model.messageCount) messages").foregroundStyle(.white.opacity(0.65))
                 Spacer(minLength: 0)
                 if let date = model.updatedAt {
                     Text(date, style: .time).foregroundStyle(.white.opacity(0.6))
@@ -57,7 +57,7 @@ struct EmailContent: View {
             }
             if model.messages.isEmpty {
                 Spacer(minLength: 0)
-                Text(model.status == .offline ? "Your inbox will appear when checking resumes." : "You’re all caught up")
+                Text(model.status == .offline ? "Your inbox will appear when checking resumes." : "Your inbox is empty")
                     .font(.system(size: 12)).foregroundStyle(.white.opacity(0.65)).frame(maxWidth: .infinity)
                 Spacer(minLength: 0)
             } else {
@@ -67,8 +67,8 @@ struct EmailContent: View {
                         .buttonStyle(EmailRowStyle())
                         .accessibilityLabel("From \(message.sender). \(message.displaySubject). \(message.received.formatted()). Opens in \(model.providerName).")
                 }
-                if model.unreadCount > count {
-                    Button("+\(model.unreadCount - count) more unread · Open \(model.providerName)") { service.open(model.inboxURL) }
+                if model.messageCount > count {
+                    Button("+\(model.messageCount - count) more messages · Open \(model.providerName)") { service.open(model.inboxURL) }
                         .buttonStyle(.plain).font(.system(size: 10)).foregroundStyle(.white.opacity(0.65))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -120,7 +120,7 @@ struct EmailSettingsContent: View {
                             .font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text("Connect your email account").font(.system(size: 13, weight: .medium))
-                        Text("Read sender, subject and time of unread mail. Shima cannot send, archive or change your email.")
+                        Text("Read sender, subject and time of inbox mail, read and unread. Shima cannot send, archive or change your email.")
                             .font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     if !model.configured { Text(EmailFailure.configuration.message).font(.system(size: 12)).foregroundStyle(.orange) }
@@ -153,7 +153,7 @@ struct EmailSettingsContent: View {
                 }.font(.system(size: 13))
             }
             group("Checking") {
-                Text("About every minute while your Mac is awake and unlocked. Existing unread mail is never announced when you connect.")
+                Text("About every minute while your Mac is awake and unlocked. Existing mail is never announced when you connect.")
                     .font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -1,6 +1,6 @@
 # Email — Gmail first
 
-Email is a provider-neutral section. The first release supports one Gmail account, unread Inbox headers, browser links, and silent island pop-ups. It does not read bodies or attachments, send mail, or change read status. Opening a message in Gmail may change its status there.
+Email is a provider-neutral section. The first release supports one Gmail account, Inbox headers (read and unread, across every category), browser links, and silent island pop-ups. It does not read bodies or attachments, send mail, or change read status. Opening a message in Gmail may change its status there.
 
 ## Configure a development build
 
@@ -20,8 +20,8 @@ References: [Desktop OAuth](https://developers.google.com/identity/protocols/oau
 ## Behavior
 
 - Check roughly every 60 seconds while the screen and system are awake, unlocked, and the user session is active, even when the island is collapsed. Pause while unavailable and check on return. Network failures back off to at most 15 minutes.
-- Keep up to 20 recent unread Inbox headers; the compact native panel shows four rows, or three with an error line, plus an overflow link. Gmail's Inbox label supplies the unread count, not the list's estimate. Native dimensions remain 440 × 200 pt.
-- Synchronize using paginated Gmail history, then reload the bounded unread list. Only message-addition records can create pop-ups; marking old mail unread does not. Deleted messages are skipped. An expired history cursor silently rebuilds the baseline.
+- Keep up to 20 recent Inbox headers (read and unread, across every category); the compact native panel shows four rows, or three with an error line, plus an overflow link. Gmail's Inbox label supplies the total message count and a separate unread count; the list is never filtered by read status. Native dimensions remain 440 × 200 pt.
+- Synchronize using paginated Gmail history, then reload the bounded inbox list. Only message-addition records can create pop-ups; marking old mail unread does not. Deleted messages are skipped. An expired history cursor silently rebuilds the baseline.
 - First connection, reconnection, and app launch establish a silent baseline. History is kept only for the running session. This avoids re-announcing an old backlog on launch.
 - Arrivals merge into one mail peek. While expanded or showing another kind of peek, skip the pop-up and show an Email tab dot instead. Viewing Email clears the dot. Hovering a mail peek targets Email; other peeks keep their previous behavior. No sound.
 - Privacy toggle hides sender and subject in pop-ups, including an already-visible peek. Lock, disconnect and authorization failure remove a mail peek. Disconnect clears memory and Keychain credentials and attempts Google token revocation; revocation is best effort when offline.
@@ -36,3 +36,16 @@ References: [Desktop OAuth](https://developers.google.com/identity/protocols/oau
 For interactive testing, launch with `SHIMA_FAKE_EMAIL=1`. Then use `swift scripts/drive.swift 'fake-email arrive'` (or `burst`, `empty`, `offline`, `online`, `revoke`, `connect`, `disconnect`). These commands affect fake-email processes only. Run an isolated instance to avoid overlapping islands.
 
 Hands-on checks still required with configured Google credentials: consent and denial, browser cancellation/timeout, token refresh after expiry, app restart/Keychain persistence, read/archive updates made in Gmail, correct message/account browser links, disconnect revocation, sleep/wake and lock/unlock delivery, and signed release behavior. Fake checks do not certify real Google authorization.
+
+## Keep macOS permission grants across local builds
+
+Ad-hoc signatures identify a specific build; rebuilding can cause macOS to request Bluetooth, Calendar, Camera or Automation permission again. Use one consistent Apple Development identity for local builds:
+
+```sh
+security find-identity -v -p codesigning
+git config --local shima.signingIdentity 'Apple Development: your identity from the list'
+```
+
+Both `scripts/bundle.sh` and `scripts/install.sh` read this per-checkout setting. An explicit `SHIMA_SIGN_ID` overrides it. The identity preference is stored in `.git/config`, not committed. Keep using `/Applications/Shima.app`; launching a raw `swift run` executable bypasses the signed bundle. When switching from ad-hoc to certificate signing, macOS may ask once more for permissions or Keychain access. Do not reset TCC grants as routine maintenance.
+
+Apple explains how the designated requirement preserves app identity in [TN3127](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements/).

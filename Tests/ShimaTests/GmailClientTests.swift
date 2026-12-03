@@ -43,7 +43,7 @@ private final class MemoryCredentials: GmailCredentialStore {
             base + "profile": (200, #"{"emailAddress":"alex@example.com","historyId":"10"}"#),
             base + "messages": (200, #"{"messages":[{"id":"abc"}],"resultSizeEstimate":99}"#),
             base + "messages/abc": (200, #"{"id":"abc","threadId":"abc","labelIds":["INBOX","UNREAD"],"internalDate":"1700000000000","payload":{"headers":[{"name":"From","value":"Ana <ana@example.com>"},{"name":"Subject","value":"Review"}]}}"#),
-            base + "labels/INBOX": (200, #"{"messagesUnread":8}"#)
+            base + "labels/INBOX": (200, #"{"messagesUnread":8,"messagesTotal":12}"#)
         ]
         responses.merge(extra) { _, new in new }
         GmailFixtureTransport.state.reset(responses)
@@ -53,7 +53,7 @@ private final class MemoryCredentials: GmailCredentialStore {
     @Test func metadataOnlyBaselineAndAccountAwareURL() async throws {
         let client = fixture(); _ = try await client.restore()
         let snapshot = try await client.snapshot(after: nil)
-        #expect(snapshot.arrivals.isEmpty && snapshot.unreadCount == 8)
+        #expect(snapshot.arrivals.isEmpty && snapshot.unreadCount == 8 && snapshot.messageCount == 12)
         #expect(snapshot.messages.first?.sender == "Ana")
         #expect(snapshot.messages.first?.url.absoluteString.contains("authuser=alex@example.com") == true)
         for request in GmailFixtureTransport.state.captured() {
@@ -62,7 +62,7 @@ private final class MemoryCredentials: GmailCredentialStore {
             #expect(!query.contains { $0.name == "q" })
             if request.url!.path.hasSuffix("messages/abc") { #expect(query.contains(URLQueryItem(name: "format", value: "metadata"))) }
             if request.url!.path.hasSuffix("/messages") {
-                #expect(Set(query.filter { $0.name == "labelIds" }.compactMap(\.value)) == ["INBOX", "UNREAD"])
+                #expect(Set(query.filter { $0.name == "labelIds" }.compactMap(\.value)) == ["INBOX"])
             }
         }
     }
@@ -73,6 +73,32 @@ private final class MemoryCredentials: GmailCredentialStore {
         ])
         _ = try await client.restore(); let result = try await client.snapshot(after: "9")
         #expect(result.cursor == "12" && result.arrivals.map(\.id) == ["abc"])
+    }
+    @Test func allInboxCategoriesAppearAndCanNotify() async throws {
+        let client = fixture([
+            base + "messages": (200, #"{"messages":[{"id":"abc"},{"id":"def"},{"id":"aaa"}]}"#),
+            base + "messages/def": (200, #"{"id":"def","threadId":"def","labelIds":["INBOX","UNREAD","CATEGORY_PROMOTIONS"],"internalDate":"1700000001000"}"#),
+            base + "messages/aaa": (200, #"{"id":"aaa","threadId":"aaa","labelIds":["INBOX","UNREAD","CATEGORY_SOCIAL"],"internalDate":"1700000002000"}"#),
+            base + "history": (200, #"{"historyId":"11","history":[{"messagesAdded":[{"message":{"id":"def"}},{"message":{"id":"aaa"}}]}]}"#)
+        ])
+        _ = try await client.restore()
+        let result = try await client.snapshot(after: "9")
+        #expect(result.messages.map(\.id) == ["aaa", "def", "abc"])
+        #expect(result.arrivals.map(\.id) == ["aaa", "def"])
+        #expect(result.unreadCount == 8)
+    }
+    @Test func readInboxMailAppearsNewestFirstAndArchivedMailIsExcluded() async throws {
+        let client = fixture([
+            base + "messages": (200, #"{"messages":[{"id":"abc"},{"id":"def"}]}"#),
+            base + "messages/def": (200, #"{"id":"def","threadId":"def","labelIds":["INBOX","CATEGORY_PERSONAL"],"internalDate":"1700000002000"}"#),
+            base + "messages/aaa": (200, #"{"id":"aaa","threadId":"aaa","labelIds":["UNREAD"],"internalDate":"1700000003000"}"#),
+            base + "history": (200, #"{"historyId":"11","history":[{"messagesAdded":[{"message":{"id":"def"}},{"message":{"id":"aaa"}}]}]}"#)
+        ])
+        _ = try await client.restore()
+        let result = try await client.snapshot(after: "9")
+        #expect(result.messages.map(\.id) == ["def", "abc"])
+        #expect(result.arrivals.map(\.id) == ["def"])
+        #expect(result.messageCount == 12 && result.unreadCount == 8)
     }
     @Test func unchangedHeadersAreReusedAcrossChecks() async throws {
         let client = fixture([base + "history": (200, #"{"historyId":"10"}"#)])

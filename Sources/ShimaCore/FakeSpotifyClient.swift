@@ -45,6 +45,13 @@ import Foundation
         emit(source: .notification, at: date)
     }
 
+    public func seek(to position: TimeInterval) {
+        let date = now()
+        self.position = min(Self.tracks[trackIndex].duration, max(0, position))
+        positionDate = date
+        emit(source: .notification, at: date)
+    }
+
     public func setState(_ state: PlaybackState) {
         let date = now()
         position = position(at: date)

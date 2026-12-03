@@ -6,11 +6,20 @@ import Testing
     var onEvent: (@MainActor (SpotifyEvent) -> Void)?
     var refreshes = 0, invalidations = 0
     var sent: [SpotifyCommand] = []
+    var seeks: [TimeInterval] = []
     var duringRefresh: (@MainActor () -> Void)?
     var duringInvalidate: (@MainActor () -> Void)?
     func refresh() { refreshes += 1; duringRefresh?() }
     func send(_ command: SpotifyCommand) { sent.append(command) }
+    func seek(to position: TimeInterval) { seeks.append(position) }
     func invalidate() { invalidations += 1; duringInvalidate?() }
+}
+
+@MainActor final class DefaultSeekClient: SpotifyClient {
+    var onEvent: (@MainActor (SpotifyEvent) -> Void)?
+    func refresh() {}
+    func send(_ command: SpotifyCommand) {}
+    func invalidate() {}
 }
 
 @MainActor final class Taps {
@@ -42,6 +51,15 @@ import Testing
         let (c, client, state, _) = make()
         c.handle(.launched)
         #expect(client.refreshes == 0 && client.sent == [] && state.spotifyAvailability == .running)
+    }
+    @Test func seekRequiresRunningAndClampsToTrackStart() {
+        let (coordinator, client, _, _) = make()
+        coordinator.seek(to: 12)
+        coordinator.handle(.launched)
+        coordinator.seek(to: .infinity)
+        coordinator.seek(to: -5)
+        coordinator.seek(to: 25)
+        #expect(client.seeks == [0, 25])
     }
     @Test func playingNotificationGoesLiveOnce() {
         let (c, _, state, taps) = make()
@@ -138,6 +156,10 @@ import Testing
         let s = AppState()
         #expect(!s.live && s.nowPlaying == nil && s.spotifyAvailability == .notRunning && s.content == .notRunning)
     }
+    @Test func defaultSpotifySeekIsSafeForClientsWithoutSeekSupport() {
+        let client = DefaultSeekClient()
+        client.seek(to: 30)
+    }
 }
 
 @MainActor final class EventBox { var events: [SpotifyEvent] = [] }
@@ -165,6 +187,18 @@ import Testing
         fake.send(.previous)
         #expect(reading(box.events.last)?.0.trackID == "fake:1")
         #expect(fake.sent == [.next, .playPause, .previous])
+    }
+
+    @Test func seekClampsAndReportsThePosition() {
+        let clock = FakeClock(), fake = FakeSpotifyClient(state: .paused, now: { clock.date }), box = EventBox()
+        fake.onEvent = { box.events.append($0) }
+
+        fake.seek(to: 80)
+        #expect(reading(box.events.last)?.0.position == 80)
+        fake.seek(to: -5)
+        #expect(reading(box.events.last)?.0.position == 0)
+        fake.seek(to: 500)
+        #expect(reading(box.events.last)?.0.position == FakeSpotifyClient.tracks[0].duration)
     }
 }
 

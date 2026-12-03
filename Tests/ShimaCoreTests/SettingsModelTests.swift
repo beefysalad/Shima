@@ -98,6 +98,33 @@ import Testing
         r.state.spotifyAvailability = .permissionDenied
         #expect(r.model.spotifyRow == SettingsText.spotifyRow(.permissionDenied))
     }
+    @Test func spotifyWebSettingsPersistAndForwardActions() {
+        let defaults = UserDefaults.standard
+        let key = "spotify.web.client-id"
+        let previousValue = defaults.string(forKey: key)
+        defer {
+            if let previousValue { defaults.set(previousValue, forKey: key) }
+            else { defaults.removeObject(forKey: key) }
+        }
+
+        let r = make()
+        var changedClientIDs: [String] = []
+        var connects = 0
+        var disconnects = 0
+        r.model.onSpotifyClientIDChange = { changedClientIDs.append($0) }
+        r.model.onSpotifyConnect = { connects += 1 }
+        r.model.onSpotifyDisconnect = { disconnects += 1 }
+
+        r.model.setSpotifyClientID("client-id")
+        r.model.connectSpotifyWebAPI()
+        r.model.disconnectSpotifyWebAPI()
+        r.model.setSpotifyWebMessage("Connected")
+
+        #expect(r.model.spotifyClientID == "client-id")
+        #expect(defaults.string(forKey: key) == "client-id")
+        #expect(changedClientIDs == ["client-id"] && connects == 1 && disconnects == 1)
+        #expect(r.model.spotifyWebMessage == "Connected")
+    }
     @Test func openAutomationSettingsUsesExactURL() {
         let r = make()
         r.model.openAutomationSettings()

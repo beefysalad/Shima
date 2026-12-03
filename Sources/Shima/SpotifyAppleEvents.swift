@@ -38,6 +38,17 @@ enum SpotifyAppleEvents {
         }
     }
 
+    static func set(_ specifier: NSAppleEventDescriptor, to value: NSAppleEventDescriptor, pid: pid_t) throws {
+        dispatchPrecondition(condition: .notOnQueue(.main))
+        let event = makeEvent(eventClass: "core", id: "setd", pid: pid)
+        event.setParam(specifier, forKeyword: Self.code("----"))
+        event.setParam(value, forKeyword: Self.code("data"))
+        let reply = try send(event)
+        if let err = reply.paramDescriptor(forKeyword: Self.code("errn")), err.int32Value != 0 {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(err.int32Value))
+        }
+    }
+
     private static func makeEvent(eventClass: String, id: String, pid: pid_t) -> NSAppleEventDescriptor {
         NSAppleEventDescriptor(
             eventClass: code(eventClass), eventID: code(id),

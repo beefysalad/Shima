@@ -299,6 +299,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* --- Now Playing --- */
 .np { display: grid; grid-template-columns: 136px 1fr 200px; gap: 20px; height: 100%; }
+.np.free { grid-template-columns: 136px 1fr; }
 .art { width: 136px; height: 136px; border-radius: 16px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 .art::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(0,0,0,.09) 0 3px, transparent 3px 9px); mix-blend-mode: multiply; }
 .np-main { display: flex; flex-direction: column; min-width: 0; padding-top: 4px; }
@@ -783,6 +784,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
         <div class="btns">
           <button class="btn" data-sim="spotify.track_changed">Track changes <code>spotify.track_changed</code></button>
           <button class="btn" data-sim="spotify.toggle">Play / pause</button>
+          <button class="btn" data-sim="spotify.premium">Switch Spotify plan <code>Premium / Free</code></button>
           <button class="btn" data-sim="spotify.quit" id="quitBtn">Quit Spotify</button>
         </div>
       </div>
@@ -958,7 +960,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
 
   const S = {
     mode: 'collapsed', dev: false, mirror: true, tab: 'music', pinned: false, hover: false, pulse: true,
-    spotify: { on: true, playing: true, idx: 0, pos: 71 },
+    spotify: { on: true, playing: true, idx: 0, pos: 71, premium: true },
     sessions: SESSIONS, target: 'kaze', focused: null,
     shelf: [
       { id: 1, kind: 'file', name: 'notch-geometry.png', size: 1264000 },
@@ -1447,7 +1449,7 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
     }
     const t = TRACKS[S.spotify.idx];
     const queue = [1, 2, 3].map(k => (S.spotify.idx + k) % TRACKS.length);
-    el.innerHTML = `<div class="np">
+    el.innerHTML = `<div class="np ${S.spotify.premium ? '' : 'free'}">
       <div class="art" style="background:${art(t)}" role="img" aria-label="Artwork for ${esc(t.album)}"></div>
       <div class="np-main">
         <span class="src"><i></i>Playing on Spotify</span>
@@ -1463,9 +1465,9 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
           <button class="ibtn" data-sp="next" aria-label="Next track">${ICON.next}</button>
         </div>
       </div>
-      <div class="upnext"><div class="cap">Up next</div>
+      ${S.spotify.premium ? `<div class="upnext"><div class="cap">Up next</div>
         ${queue.map(i => `<button class="qrow" data-play="${i}"><div class="mini-art" style="background:${art(TRACKS[i])}"></div><span><b>${esc(TRACKS[i].title)}</b><em>${esc(TRACKS[i].artist)}</em></span></button>`).join('')}
-      </div>
+      </div>` : ''}
     </div>`;
     tickMusic();
   }
@@ -1632,6 +1634,9 @@ kbd { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px 
       changeTrack(1);
     } else if (kind === 'spotify.toggle') {
       if (S.spotify.on) togglePlay();
+    } else if (kind === 'spotify.premium') {
+      S.spotify.premium = !S.spotify.premium; renderMusic();
+      log('spotify.account', `<span class="act">${S.spotify.premium ? 'Premium: Up Next shown' : 'Free: current player layout'}</span>`);
     } else if (kind === 'spotify.quit') {
       S.spotify.on = !S.spotify.on;
       $('#quitBtn').textContent = S.spotify.on ? 'Quit Spotify' : 'Open Spotify';

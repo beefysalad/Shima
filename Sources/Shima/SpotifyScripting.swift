@@ -6,6 +6,14 @@ import ShimaCore
 protocol SpotifyEventTransport: Sendable {
     func get(_ property: String, track: Bool, pid: Int32) throws -> NSAppleEventDescriptor
     func command(_ command: SpotifyCommand, pid: Int32) throws
+    func seek(to position: TimeInterval, pid: Int32) throws
+}
+
+extension SpotifyEventTransport {
+    func seek(to position: TimeInterval, pid: Int32) throws {
+        try SpotifyAppleEvents.set(
+            SpotifyAppleEvents.property("pPos"), to: NSAppleEventDescriptor(double: position), pid: pid)
+    }
 }
 
 private struct AppleEventTransport: SpotifyEventTransport {
@@ -23,11 +31,23 @@ private struct AppleEventTransport: SpotifyEventTransport {
         }
         try SpotifyAppleEvents.command(eventClass: "spfy", id: id, pid: pid)
     }
+
+    func seek(to position: TimeInterval, pid: Int32) throws {
+        try SpotifyAppleEvents.set(
+            SpotifyAppleEvents.property("pPos"), to: NSAppleEventDescriptor(double: position), pid: pid)
+    }
 }
 
 protocol SpotifyScriptingClient: Sendable {
     func snapshot(pid: Int32, completion: @escaping @Sendable (Result<SpotifyReading, SpotifyScriptError>, Date, Bool) -> Void)
     func command(_ command: SpotifyCommand, pid: Int32, completion: @escaping @Sendable (Result<Void, SpotifyScriptError>) -> Void)
+    func seek(to position: TimeInterval, pid: Int32, completion: @escaping @Sendable (Result<Void, SpotifyScriptError>) -> Void)
+}
+
+extension SpotifyScriptingClient {
+    func seek(to position: TimeInterval, pid: Int32, completion: @escaping @Sendable (Result<Void, SpotifyScriptError>) -> Void) {
+        completion(.failure(.other(code: -10000)))
+    }
 }
 
 final class SpotifyScripting: SpotifyScriptingClient, @unchecked Sendable {
@@ -59,6 +79,21 @@ final class SpotifyScripting: SpotifyScriptingClient, @unchecked Sendable {
         queue.async {
             do {
                 try self.transport.command(command, pid: pid)
+                completion(.success(()))
+            } catch {
+                completion(.failure(Self.map(error)))
+            }
+        }
+    }
+
+    func seek(to position: TimeInterval, pid: pid_t, completion: @escaping @Sendable (Result<Void, SpotifyScriptError>) -> Void) {
+        guard position.isFinite, position >= 0 else {
+            completion(.failure(.other(code: -10000)))
+            return
+        }
+        queue.async {
+            do {
+                try self.transport.seek(to: position, pid: pid)
                 completion(.success(()))
             } catch {
                 completion(.failure(Self.map(error)))

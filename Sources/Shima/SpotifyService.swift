@@ -1,11 +1,12 @@
 import AppKit
 import ShimaCore
 
-/// Owns the Spotify client and coordinator. This task: fake mode only (SHIMA_FAKE_SPOTIFY).
+/// Owns the local Spotify client/coordinator and the optional Web API queue connection.
 @MainActor
 final class SpotifyService: NSObject {
     var onLiveChange: (@MainActor (Bool) -> Void)?
     var onFakeEqualizerMode: (@MainActor (EqualizerMode) -> Void)?
+    var onWebConnectionChange: (@MainActor (String?) -> Void)?
 
     private let state: AppState
     private let media: IslandMedia
@@ -13,6 +14,8 @@ final class SpotifyService: NSObject {
     private var fake: FakeSpotifyClient?
     private var observers: SpotifyObservers?
     private var coordinator: SpotifyCoordinator?
+    private let webAPI = SpotifyWebAPI()
+    private var queueRefreshTask: Task<Void, Never>?
 
     init(state: AppState, media: IslandMedia,
          environment: [String: String] = ProcessInfo.processInfo.environment) {
@@ -23,6 +26,10 @@ final class SpotifyService: NSObject {
     }
 
     func start() {
+        webAPI.onQueueChange = { [weak self] in self?.state.spotifyUpNext = $0 }
+        webAPI.onConnectionChange = { [weak self] in self?.onWebConnectionChange?($0) }
+        webAPI.reportConnectionStatus()
+        webAPI.loadQueue()
         guard let initial = FakeSpotifyMode.initialState(environment["SHIMA_FAKE_SPOTIFY"]) else {
             startReal()
             return
@@ -62,15 +69,37 @@ final class SpotifyService: NSObject {
             Log.spotify.info("spotify live \(live, privacy: .public)")
             self?.onLiveChange?(live)
         }
-        coordinator.onChanges = { changes in
+        coordinator.onChanges = { [weak self] changes in
             Log.spotify.info("spotify changes \(String(describing: changes), privacy: .public)")
+            if changes.contains(where: { if case .trackChanged = $0 { true } else { false } }) {
+                self?.scheduleQueueRefresh()
+            }
         }
         self.coordinator = coordinator
     }
 
-    func islandOpened() { coordinator?.islandOpened() }
+    func islandOpened() { coordinator?.islandOpened(); webAPI.loadQueue() }
 
-    func perform(_ command: SpotifyCommand) { coordinator?.perform(command) }
+    func perform(_ command: SpotifyCommand) {
+        coordinator?.perform(command)
+        if command == .next || command == .previous { scheduleQueueRefresh() }
+    }
+    func seek(to position: TimeInterval) { coordinator?.seek(to: position) }
+    func setSpotifyClientID(_ value: String) { webAPI.setClientID(value) }
+    func connectSpotifyWebAPI() { webAPI.connect() }
+    func disconnectSpotifyWebAPI() { webAPI.disconnect() }
+    func handleSpotifyWebCallback(_ url: URL) { webAPI.handleAuthorizationCallback(url) }
+
+    /// Spotify's queue can briefly lag the track change. Debounce command and broadcast refreshes.
+    private func scheduleQueueRefresh() {
+        queueRefreshTask?.cancel()
+        queueRefreshTask = Task { @MainActor [weak self] in
+            do { try await Task.sleep(nanoseconds: 700_000_000) }
+            catch { return }
+            guard !Task.isCancelled else { return }
+            self?.webAPI.loadQueue()
+        }
+    }
 
     /// The single funnel for client and observer events: log (never title or artist), then apply.
     func receive(_ event: SpotifyEvent) {

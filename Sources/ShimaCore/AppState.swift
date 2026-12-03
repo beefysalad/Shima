@@ -83,6 +83,8 @@ import Observation
         didSet { onArtworkChange?(nowPlaying?.trackID, nowPlaying?.artworkURL) }
     }
     public var spotifyAvailability: SpotifyAvailability = .notRunning
+    /// Nil means no API queue is available; a non-nil empty list is a connected Premium account with nothing queued.
+    public var spotifyUpNext: [SpotifyQueueTrack]?
 
     /// Applied by `SettingsModel` at launch and when changed in the Settings window.
     public var equalizerMode: EqualizerMode = .animated

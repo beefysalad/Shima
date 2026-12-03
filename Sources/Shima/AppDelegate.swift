@@ -34,6 +34,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings.onDevicePopupsChange = { enabled in
             Log.settings.info("settings devicePopups \(enabled ? "on" : "off", privacy: .public) saved")
         }
+        settings.onSpotifyClientIDChange = { [weak self] in self?.spotify.setSpotifyClientID($0) }
+        settings.onSpotifyConnect = { [weak self] in self?.spotify.connectSpotifyWebAPI() }
+        settings.onSpotifyDisconnect = { [weak self] in self?.spotify.disconnectSpotifyWebAPI() }
+        spotify.onWebConnectionChange = { [weak self] in self?.settings.setSpotifyWebMessage($0) }
         let dryOpen = environment["SHIMA_SETTINGS_DRY_OPEN"] != nil
         settings.onOpenURL = { url in
             Log.settings.info("settings open url=\(url.absoluteString, privacy: .public) dryRun=\(dryOpen, privacy: .public)")
@@ -59,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         islandController.onIslandOpened = { [weak self] in self?.spotify.islandOpened() }
         islandController.onSettings = { [weak self] in self?.settingsWindow.show(via: .gear) }
         islandController.onCommand = { [weak self] in self?.spotify.perform($0) }
+        islandController.onSeek = { [weak self] in self?.spotify.seek(to: $0) }
         spotify.start()
         devices.start()
         email.start()
@@ -69,6 +74,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NotificationCenter.default.addObserver(
             self, selector: #selector(screensChanged),
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls where url.scheme == SpotifyWebAPI.redirectScheme {
+            spotify.handleSpotifyWebCallback(url)
+        }
     }
 
     private var terminationPending = false

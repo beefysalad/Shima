@@ -37,6 +37,14 @@ final class SpotifyAppleEventClient: SpotifyClient {
         }
     }
 
+    func seek(to position: TimeInterval) {
+        guard let pid = pidProvider(), position.isFinite, position >= 0 else { return }
+        let ticket = gate.ticket(pid: pid)
+        scripting.seek(to: position, pid: pid) { [weak self] result in
+            Task { @MainActor in self?.seekFinished(ticket, result) }
+        }
+    }
+
     func invalidate() {
         gate.invalidate()
     }
@@ -77,6 +85,16 @@ final class SpotifyAppleEventClient: SpotifyClient {
         if case .success = result { succeeded = true } else { succeeded = false }
         Log.spotify.info("spotify command result \(command.rawValue, privacy: .public) seq=\(ticket.seq, privacy: .public) \(status, privacy: .public)")
         if succeeded, outcome.apply { onEvent?(.commandSucceeded(command)) }
+    }
+
+    private func seekFinished(_ ticket: SpotifyRequestGate.Ticket, _ result: Result<Void, SpotifyScriptError>) {
+        let outcome = gate.finish(ticket, currentPid: pidProvider())
+        guard outcome.apply else { return }
+        switch result {
+        case .success: refresh()
+        case .failure(.permissionDenied): onEvent?(.permissionDenied)
+        case .failure: break
+        }
     }
 
 }

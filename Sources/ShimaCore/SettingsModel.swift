@@ -35,6 +35,8 @@ public struct LoginItemToggle: Equatable, Sendable {
     public private(set) var pinnedTabs: [IslandTab]
     public private(set) var focusSettings: FocusTimerSettings
     public private(set) var signingText = ""
+    public private(set) var spotifyClientID: String
+    public private(set) var spotifyWebMessage: String?
     public let versionText: String
 
     public var loginItem: LoginItemMenuState {
@@ -47,6 +49,9 @@ public struct LoginItemToggle: Equatable, Sendable {
     @ObservationIgnored public var onEqualizerModeChange: (@MainActor (EqualizerMode) -> Void)?
     @ObservationIgnored public var onDevicePopupsChange: (@MainActor (Bool) -> Void)?
     @ObservationIgnored public var onFocusSettingsChange: (@MainActor (FocusTimerSettings) -> Void)?
+    @ObservationIgnored public var onSpotifyClientIDChange: (@MainActor (String) -> Void)?
+    @ObservationIgnored public var onSpotifyConnect: (@MainActor () -> Void)?
+    @ObservationIgnored public var onSpotifyDisconnect: (@MainActor () -> Void)?
 
     @ObservationIgnored private let state: AppState
     @ObservationIgnored private let store: SettingsStore
@@ -74,6 +79,8 @@ public struct LoginItemToggle: Equatable, Sendable {
         let pins = store.pinnedTabs
         self.pinnedTabs = pins
         self.focusSettings = store.focusTimer
+        self.spotifyClientID = UserDefaults.standard.string(forKey: "spotify.web.client-id") ?? ""
+        self.spotifyWebMessage = nil
         state.equalizerMode = mode
         state.devicePopupsEnabled = devicePopupsEnabled
         state.pinnedTabs = pins
@@ -134,6 +141,16 @@ public struct LoginItemToggle: Equatable, Sendable {
     }
 
     public func openAutomationSettings() { onOpenURL?(SettingsLinks.automation) }
+
+    public func setSpotifyClientID(_ value: String) {
+        spotifyClientID = value
+        UserDefaults.standard.set(value, forKey: "spotify.web.client-id")
+        onSpotifyClientIDChange?(value)
+    }
+
+    public func connectSpotifyWebAPI() { onSpotifyConnect?() }
+    public func disconnectSpotifyWebAPI() { onSpotifyDisconnect?() }
+    public func setSpotifyWebMessage(_ value: String?) { spotifyWebMessage = value }
 
     public func quit() { onQuit?() }
 }

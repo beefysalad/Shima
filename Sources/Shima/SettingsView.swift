@@ -191,6 +191,34 @@ struct SettingsView: View {
                     Button(model.spotifyRow.buttonTitle) { model.openAutomationSettings() }.buttonStyle(.bordered)
                 }
             }
+            section("Up Next") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Connect Spotify to show the upcoming queue for Premium playback. Free accounts keep the current player.")
+                        .font(.system(size: 12)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Spotify redirect URI: shima-spotify://spotify/callback")
+                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                    TextField("Spotify app Client ID", text: Binding(
+                        get: { model.spotifyClientID },
+                        set: { model.setSpotifyClientID($0) }
+                    ))
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(size: 12, design: .monospaced))
+                    HStack(spacing: 10) {
+                        Button("Connect Spotify") { model.connectSpotifyWebAPI() }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(model.spotifyClientID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        Button("Disconnect") { model.disconnectSpotifyWebAPI() }
+                            .disabled(model.spotifyWebMessage == nil)
+                    }
+                    Link("Create a Spotify app ↗", destination: URL(string: "https://developer.spotify.com/dashboard")!)
+                        .font(.system(size: 12))
+                    if let message = model.spotifyWebMessage {
+                        Text(message).font(.system(size: 11.5)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
             section("Equalizer") {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Animation").font(.system(size: 13, weight: .medium))

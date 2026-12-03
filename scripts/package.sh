@@ -11,8 +11,11 @@ if [[ "${1:-}" == "--release" ]]; then
     exit 1
   fi
   echo "signed with: - (ad-hoc)"
+  # The local signing preference must never leak into a public release build.
+  SHIMA_SIGN_ID=- ./scripts/bundle.sh
+else
+  ./scripts/bundle.sh
 fi
-./scripts/bundle.sh
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' dist/Shima.app/Contents/Info.plist)"
 ZIP="dist/Shima-$VERSION.zip"
 DMG="dist/Shima-$VERSION.dmg"
